@@ -438,6 +438,9 @@
     const SUPABASE_URL = 'https://euphgazenhnurptrjazi.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_2hiYcmj_Aug9AH0VaY9M9w_vIUlzmBg';
     const STORAGE_BUCKET = 'shopping-products';
+    const SIGNED_URL_CACHE_KEY = 'ehon_signed_url_cache_v1';
+    const SIGNED_URL_TTL_SEC = 60 * 60 * 24 * 7; // 7 days
+    const SIGNED_URL_MIN_REMAINING_MS = 12 * 60 * 60 * 1000;
     const LOCAL_FOOD_KEY = 'food_map_spots_v1';
     const BASE_FOOD_TYPES = ['拉麵', '居酒屋', '甜點', '咖啡廳', '燒肉', '壽司', '定食', '烏龍麵/蕎麥麵', '酒吧', '麵包烘焙', '其他'];
 
@@ -459,6 +462,83 @@
       visited: 'all',
       search: ''
     };
+
+    function readSignedUrlCache() {
+      try {
+        const raw = localStorage.getItem(SIGNED_URL_CACHE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function writeSignedUrlCache(cache) {
+      try {
+        const now = Date.now();
+        const pruned = {};
+        for (const [k, v] of Object.entries(cache)) {
+          if (v && v.url && Number(v.expiresAt) > now) pruned[k] = v;
+        }
+        localStorage.setItem(SIGNED_URL_CACHE_KEY, JSON.stringify(pruned));
+      } catch {}
+    }
+
+    function invalidateSignedUrlCache(paths) {
+      if (!paths || !paths.length) return;
+      const cache = readSignedUrlCache();
+      let changed = false;
+      for (const p of paths) {
+        if (p && cache[p]) {
+          delete cache[p];
+          changed = true;
+        }
+      }
+      if (changed) writeSignedUrlCache(cache);
+    }
+
+    async function getCachedSignedUrls(paths) {
+      const unique = Array.from(new Set((paths || []).filter(Boolean)));
+      const result = new Map();
+      result.errorMessage = '';
+      if (!unique.length || !supabaseClient) return result;
+      const now = Date.now();
+      const cache = readSignedUrlCache();
+      const missing = [];
+      for (const p of unique) {
+        const entry = cache[p];
+        if (entry && entry.url && (Number(entry.expiresAt) - now) > SIGNED_URL_MIN_REMAINING_MS) {
+          result.set(p, entry.url);
+        } else {
+          missing.push(p);
+        }
+      }
+      if (missing.length) {
+        const { data: signedList, error: signedError } = await supabaseClient.storage.from(STORAGE_BUCKET).createSignedUrls(missing, SIGNED_URL_TTL_SEC);
+        if (signedError) {
+          result.errorMessage = signedError.message || '無法產生圖片連結';
+          console.error('Food image URL refresh failed:', signedError);
+        }
+        if (Array.isArray(signedList)) {
+          const expiresAt = now + SIGNED_URL_TTL_SEC * 1000;
+          for (const entry of signedList) {
+            if (entry.path && entry.signedUrl && !entry.error) {
+              result.set(entry.path, entry.signedUrl);
+              cache[entry.path] = { url: entry.signedUrl, expiresAt };
+            } else if (entry.path && entry.error) {
+              result.errorMessage = result.errorMessage || (typeof entry.error === 'string' ? entry.error : entry.error.message) || '部分圖片連結更新失敗';
+              console.error('Food image URL item failed:', entry.path, entry.error);
+            }
+          }
+          writeSignedUrlCache(cache);
+        }
+        if (!signedError && result.size < unique.length && !result.errorMessage) {
+          result.errorMessage = '部分圖片沒有取得有效連結';
+        }
+      }
+      return result;
+    }
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -637,28 +717,8 @@
         if (error) throw error;
         const rows = data || [];
         const paths = Array.from(new Set(rows.map(s => s.image_path).filter(Boolean)));
-        const signedMap = new Map();
-        let imageUrlError = '';
-        if (paths.length) {
-          const { data: signedList, error: signedError } = await supabaseClient.storage.from(STORAGE_BUCKET).createSignedUrls(paths, 3600);
-          if (signedError) {
-            imageUrlError = signedError.message || '無法產生圖片連結';
-            console.error('Food image URL refresh failed:', signedError);
-          }
-          if (Array.isArray(signedList)) {
-            for (const entry of signedList) {
-              if (entry.path && entry.signedUrl && !entry.error) {
-                signedMap.set(entry.path, entry.signedUrl);
-              } else if (entry.path && entry.error) {
-                imageUrlError = imageUrlError || (typeof entry.error === 'string' ? entry.error : entry.error.message) || '部分圖片連結更新失敗';
-                console.error('Food image URL item failed:', entry.path, entry.error);
-              }
-            }
-          }
-          if (!signedError && signedMap.size < paths.length && !imageUrlError) {
-            imageUrlError = '部分圖片沒有取得有效連結';
-          }
-        }
+        const signedMap = await getCachedSignedUrls(paths);
+        const imageUrlError = signedMap.errorMessage || '';
         for (const s of rows) {
           s.image = (s.image_path && signedMap.get(s.image_path)) || s.image_url || '';
         }
@@ -690,6 +750,7 @@
           upsert: true, contentType: blob.type || 'image/jpeg'
         });
         if (upErr) throw upErr;
+        invalidateSignedUrlCache([imagePath]);
         imageUrl = null;
       } else if (typeof spot.image === 'string' && /^https?:\/\//i.test(spot.image) && !spot.image.includes('/storage/v1/object/sign/')) {
         imageUrl = spot.image;
@@ -723,8 +784,8 @@
       const { data, error } = await supabaseClient.from('food_spots').upsert(row).select().single();
       if (error) throw error;
       if (data.image_path) {
-        const { data: signed } = await supabaseClient.storage.from(STORAGE_BUCKET).createSignedUrl(data.image_path, 3600);
-        data.image = signed?.signedUrl || displayImage;
+        const signedMap = await getCachedSignedUrls([data.image_path]);
+        data.image = signedMap.get(data.image_path) || displayImage;
       } else {
         data.image = data.image_url || '';
       }
@@ -974,7 +1035,7 @@
             <article class="flex flex-col overflow-hidden rounded-2xl border-[2.5px] border-[#3E3A39] bg-white shadow-[0_3px_0_#3E3A39]">
               <div class="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
                 ${s.image
-                  ? `<button type="button" data-action="zoom-photo" data-id="${escapeHtml(s.id)}" class="block h-full w-full"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}" class="h-full w-full object-cover transition duration-200 hover:scale-105" /></button>`
+                  ? `<button type="button" data-action="zoom-photo" data-id="${escapeHtml(s.id)}" class="block h-full w-full"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-200 hover:scale-105" /></button>`
                   : `<div class="flex h-full w-full items-center justify-center bg-slate-100 text-xs font-bold text-slate-400">無圖</div>`
                 }
                 <button type="button" data-action="toggle-star" data-id="${escapeHtml(s.id)}" title="${isShareMode ? '標記想吃（儲存在您的瀏覽器）' : '加星號列入想吃'}" class="absolute right-2 top-2 rounded-full border-2 border-[#3E3A39] bg-[#FFFCF6]/95 p-1 shadow-[0_2px_0_#3E3A39] transition hover:scale-110 ${s.starred ? 'text-amber-500' : 'text-slate-400'}">
@@ -1006,7 +1067,7 @@
             <div class="rounded-2xl border-[2.5px] border-[#3E3A39] bg-[#FFFCF6] p-3.5 shadow-[0_3px_0_#3E3A39]">
               <div class="flex items-start gap-3">
                 ${s.image
-                  ? `<button type="button" data-action="zoom-photo" data-id="${escapeHtml(s.id)}" class="h-24 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-[#3E3A39] bg-slate-100"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}" class="h-full w-full object-cover" /></button>`
+                  ? `<button type="button" data-action="zoom-photo" data-id="${escapeHtml(s.id)}" class="h-24 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-[#3E3A39] bg-slate-100"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}" loading="lazy" decoding="async" class="h-full w-full object-cover" /></button>`
                   : `<div class="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-[#3E3A39]/30 bg-white text-[10px] text-slate-400">無圖</div>`
                 }
                 <div class="min-w-0 flex-1">
@@ -1067,7 +1128,7 @@
             </td>
             <td class="px-3 py-2.5 text-center">
               ${s.image
-                ? `<button type="button" data-action="zoom-photo" data-id="${escapeHtml(s.id)}" class="mx-auto block h-16 w-16 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm transition hover:scale-105"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}" class="h-full w-full object-cover" /></button>`
+                ? `<button type="button" data-action="zoom-photo" data-id="${escapeHtml(s.id)}" class="mx-auto block h-16 w-16 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm transition hover:scale-105"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}" loading="lazy" decoding="async" class="h-full w-full object-cover" /></button>`
                 : `<div class="mx-auto flex h-16 w-16 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-[10px] text-slate-400">無圖</div>`
               }
             </td>

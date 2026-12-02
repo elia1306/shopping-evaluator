@@ -528,10 +528,79 @@
     const SUPABASE_URL = 'https://euphgazenhnurptrjazi.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_2hiYcmj_Aug9AH0VaY9M9w_vIUlzmBg';
     const STORAGE_BUCKET = 'shopping-products';
+    const SIGNED_URL_CACHE_KEY = 'ehon_signed_url_cache_v1';
+    const SIGNED_URL_TTL_SEC = 60 * 60 * 24 * 7; // 7 days
+    const SIGNED_URL_MIN_REMAINING_MS = 12 * 60 * 60 * 1000;
     const TRIP_LOCAL_KEY = 'ehon_trip_planner_v1';
     const EXP_LOCAL_KEY = 'ehon_trip_expenses_v1';
     const DEFAULT_MEMBERS = ['Elia', '惠雯', '玟君', '佳雯', '阿鳳', '維倫', '東泉'];
     const DEFAULT_JPY_RATE = 0.2078;
+
+    function readSignedUrlCache() {
+      try {
+        const raw = localStorage.getItem(SIGNED_URL_CACHE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function writeSignedUrlCache(cache) {
+      try {
+        const now = Date.now();
+        const pruned = {};
+        for (const [k, v] of Object.entries(cache)) {
+          if (v && v.url && Number(v.expiresAt) > now) pruned[k] = v;
+        }
+        localStorage.setItem(SIGNED_URL_CACHE_KEY, JSON.stringify(pruned));
+      } catch {}
+    }
+
+    function invalidateSignedUrlCache(paths) {
+      if (!paths || !paths.length) return;
+      const cache = readSignedUrlCache();
+      let changed = false;
+      for (const p of paths) {
+        if (p && cache[p]) {
+          delete cache[p];
+          changed = true;
+        }
+      }
+      if (changed) writeSignedUrlCache(cache);
+    }
+
+    async function getCachedSignedUrls(paths) {
+      const unique = Array.from(new Set((paths || []).filter(Boolean)));
+      const result = new Map();
+      if (!unique.length || !supabaseClient) return result;
+      const now = Date.now();
+      const cache = readSignedUrlCache();
+      const missing = [];
+      for (const p of unique) {
+        const entry = cache[p];
+        if (entry && entry.url && (Number(entry.expiresAt) - now) > SIGNED_URL_MIN_REMAINING_MS) {
+          result.set(p, entry.url);
+        } else {
+          missing.push(p);
+        }
+      }
+      if (missing.length) {
+        const { data: signedList } = await supabaseClient.storage.from(STORAGE_BUCKET).createSignedUrls(missing, SIGNED_URL_TTL_SEC);
+        if (Array.isArray(signedList)) {
+          const expiresAt = now + SIGNED_URL_TTL_SEC * 1000;
+          for (const entry of signedList) {
+            if (entry.path && entry.signedUrl) {
+              result.set(entry.path, entry.signedUrl);
+              cache[entry.path] = { url: entry.signedUrl, expiresAt };
+            }
+          }
+          writeSignedUrlCache(cache);
+        }
+      }
+      return result;
+    }
     const DEFAULT_BUDGET = {
       per_person: [
         { name: 'Elia', hotel: 115551, shared: 44171, yakiniku: 8300, daily: 26189, cash_prep: 70360, total_jpy: 194211 },
@@ -782,13 +851,10 @@
           if (!trips.some(t => t.id === activeTripId)) activeTripId = trips[0].id;
         }
         const rows = expData || [];
+        const receiptPaths = rows.map(r => r.receipt_path).filter(Boolean);
+        const signedMap = await getCachedSignedUrls(receiptPaths);
         for (const r of rows) {
-          if (r.receipt_path) {
-            const { data: signed } = await supabaseClient.storage.from(STORAGE_BUCKET).createSignedUrl(r.receipt_path, 3600);
-            r.receipt = signed?.signedUrl || r.receipt_url || '';
-          } else {
-            r.receipt = r.receipt_url || '';
-          }
+          r.receipt = (r.receipt_path && signedMap.get(r.receipt_path)) || r.receipt_url || '';
         }
         expenses = rows;
         saveLocalExpenses();
@@ -1678,10 +1744,12 @@
                 contentType: blob.type || 'image/jpeg'
               });
               if (upErr) throw upErr;
+              invalidateSignedUrlCache([receiptPath]);
               receiptUrl = null;
             } else if (!recData) {
               if (receiptPath) {
                 await supabaseClient.storage.from(STORAGE_BUCKET).remove([receiptPath]);
+                invalidateSignedUrlCache([receiptPath]);
               }
               receiptPath = null;
               receiptUrl = null;
@@ -1696,8 +1764,8 @@
             }).select().single();
             if (error) throw error;
             if (data.receipt_path) {
-              const { data: signed } = await supabaseClient.storage.from(STORAGE_BUCKET).createSignedUrl(data.receipt_path, 3600);
-              data.receipt = signed?.signedUrl || displayReceipt;
+              const signedMap = await getCachedSignedUrls([data.receipt_path]);
+              data.receipt = signedMap.get(data.receipt_path) || displayReceipt;
             } else {
               data.receipt = data.receipt_url || '';
             }
