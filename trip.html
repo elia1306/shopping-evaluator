@@ -79,7 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.12</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.13</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -199,12 +199,33 @@
               <div id="overview-hotels" class="space-y-2.5 text-xs"></div>
               <form id="hotel-editor" class="mt-2.5 hidden space-y-2 rounded-xl border-2 border-[#3E3A39]/30 bg-white/90 p-3 text-xs">
                 <input id="hotel-edit-idx" type="hidden" value="-1" />
-                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <input id="hotel-dates-input" type="text" required placeholder="入住日期（如：11/22–11/24）" class="rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
-                  <input id="hotel-name-input" type="text" required placeholder="飯店名稱 *" class="rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="hotel-checkin-input" class="mb-0.5 block text-[11px] font-bold">入住日期 (YYYYMMDD) *</label>
+                    <input id="hotel-checkin-input" type="text" inputmode="numeric" maxlength="10" required placeholder="如 20261122" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                  </div>
+                  <div>
+                    <label for="hotel-checkout-input" class="mb-0.5 block text-[11px] font-bold">退房日期 (YYYYMMDD) *</label>
+                    <input id="hotel-checkout-input" type="text" inputmode="numeric" maxlength="10" required placeholder="如 20261124" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                  </div>
                 </div>
+                <input id="hotel-name-input" type="text" required placeholder="飯店名稱 *" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
                 <input id="hotel-address-input" type="text" placeholder="地址（選填，用於 Google Maps）" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
                 <input id="hotel-note-input" type="text" placeholder="備註（選填，如：Check-in 15:00）" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                <div class="flex flex-wrap items-center gap-3 pt-0.5">
+                  <label class="inline-flex cursor-pointer items-center gap-1.5 font-bold">
+                    <input id="hotel-dinner-input" type="checkbox" class="h-4 w-4 accent-[#3E3A39]" />
+                    <span>當天含晚餐</span>
+                  </label>
+                  <label class="inline-flex cursor-pointer items-center gap-1.5 font-bold">
+                    <input id="hotel-breakfast-input" type="checkbox" class="h-4 w-4 accent-[#3E3A39]" />
+                    <span>隔天含早餐</span>
+                  </label>
+                  <label class="inline-flex cursor-pointer items-center gap-1.5 font-bold text-[#2563EB]">
+                    <input id="hotel-sync-input" type="checkbox" checked class="h-4 w-4 accent-[#3E3A39]" />
+                    <span>儲存並新增到行程表</span>
+                  </label>
+                </div>
                 <div class="flex justify-end gap-2">
                   <button id="btn-cancel-hotel" type="button" class="ehon-btn rounded-xl bg-[#FFFCF6] px-3 py-1 text-xs font-bold">取消</button>
                   <button type="submit" class="ehon-btn rounded-xl bg-[#B9DAA5] px-3 py-1 text-xs font-bold">儲存住宿</button>
@@ -1381,10 +1402,15 @@
         ? ov.hotels.map((h, idx) => `
           <div class="rounded-xl border border-[#3E3A39]/40 bg-white/80 p-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-bold text-[#3E3A39]">${escapeHtml(h.dates)}｜${escapeHtml(h.name)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 font-bold text-[#3E3A39]">
+                <span>${escapeHtml(h.dates)}｜${escapeHtml(h.name)}</span>
+                ${h.has_dinner ? '<span class="rounded-lg border border-[#3E3A39]/40 bg-[#F2A497]/55 px-1.5 py-0.5 text-[10px]">含晚餐</span>' : ''}
+                ${h.has_breakfast ? '<span class="rounded-lg border border-[#3E3A39]/40 bg-[#F6D27A]/65 px-1.5 py-0.5 text-[10px]">含隔天早餐</span>' : ''}
+              </div>
               <div class="flex shrink-0 items-center gap-1">
                 <a href="${buildMapsUrl({ name: h.name, address: h.address })}" target="_blank" rel="noopener noreferrer" class="ehon-btn inline-flex items-center gap-1 rounded-xl bg-[#B9DAA5] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39]">${getEhonSvg('pin', 'w-3.5 h-3.5')} Google Maps</a>
                 ${isReadOnlyUI() ? '' : `
+                  ${(h.checkin_date && h.checkout_date) ? `<button type="button" data-hotel-action="sync" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#D8B4E2]/55 px-2 py-0.5 text-[11px] font-bold hover:bg-[#D8B4E2]">＋ 加到行程</button>` : ''}
                   <button type="button" data-hotel-action="edit" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F6D27A]/40">編輯</button>
                   <button type="button" data-hotel-action="delete" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F2A497]/50">刪除</button>
                 `}
@@ -2521,19 +2547,116 @@
         }
       });
 
-      // Overview Hotels CRUD
+      // Overview Hotels CRUD & Timeline Sync
+      const syncHotelToTimeline = async (trip, h) => {
+        if (!trip || !h?.checkin_date || !h?.checkout_date) return 0;
+        const parseUtcMs = (iso) => {
+          const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : NaN;
+        };
+        const toIso = (ms) => {
+          const d = new Date(ms);
+          return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        };
+        const inMs = parseUtcMs(h.checkin_date);
+        const outMs = parseUtcMs(h.checkout_date);
+        if (Number.isNaN(inMs) || Number.isNaN(outMs)) return 0;
+        const nights = Math.max(1, Math.round((outMs - inMs) / 86400000));
+        const tripStartMs = trip.start_date ? parseUtcMs(trip.start_date) : NaN;
+
+        let addedCount = 0;
+        const addIfNotExists = async (itemData) => {
+          const exists = state.items.some(x =>
+            x.trip_id === trip.id &&
+            Number(x.day_number) === Number(itemData.day_number) &&
+            x.category === itemData.category &&
+            x.title === itemData.title
+          );
+          if (exists) return;
+          const item = {
+            id: crypto.randomUUID(),
+            trip_id: trip.id,
+            parent_id: null,
+            sort_order: 50,
+            google_maps_url: '',
+            transit_info: '',
+            reservation_code: '',
+            cost_note: '',
+            image: '',
+            image_path: null,
+            image_url: null,
+            is_optional: false,
+            is_done: false,
+            ...itemData
+          };
+          const saved = currentUser ? await saveItemToCloud(item) : item;
+          state.items.push(saved);
+          addedCount++;
+        };
+
+        for (let k = 0; k < nights; k++) {
+          const nightMs = inMs + k * 86400000;
+          const nightIso = toIso(nightMs);
+          const dayNum = !Number.isNaN(tripStartMs) ? Math.max(1, Math.round((nightMs - tripStartMs) / 86400000) + 1) : (k + 1);
+          await addIfNotExists({
+            day_number: dayNum,
+            item_date: nightIso,
+            start_time: '',
+            end_time: '',
+            category: '住宿',
+            title: h.name,
+            location_name: h.name,
+            address: h.address || '',
+            notes: h.note || ''
+          });
+          if (h.has_dinner) {
+            await addIfNotExists({
+              day_number: dayNum,
+              item_date: nightIso,
+              start_time: '18:30',
+              end_time: '20:00',
+              category: '美食',
+              title: `飯店晚餐：${h.name}`,
+              location_name: h.name,
+              address: h.address || '',
+              notes: '住宿含晚餐'
+            });
+          }
+          if (h.has_breakfast) {
+            const nextMs = nightMs + 86400000;
+            await addIfNotExists({
+              day_number: dayNum + 1,
+              item_date: toIso(nextMs),
+              start_time: '07:30',
+              end_time: '08:30',
+              category: '美食',
+              title: `飯店早餐：${h.name}`,
+              location_name: h.name,
+              address: h.address || '',
+              notes: '住宿含隔天早餐'
+            });
+          }
+        }
+        if (addedCount > 0) saveLocalData();
+        return addedCount;
+      };
+
       const openHotelEditor = (idx = -1) => {
         const trip = getActiveTrip();
         if (!trip) return;
         const hotels = trip.overview?.hotels || [];
         const h = idx >= 0 ? hotels[idx] : null;
         document.getElementById('hotel-edit-idx').value = String(idx);
-        document.getElementById('hotel-dates-input').value = h?.dates || '';
+        document.getElementById('hotel-checkin-input').value = h?.checkin_date ? formatIsoToYyyymmdd(h.checkin_date) : '';
+        document.getElementById('hotel-checkout-input').value = h?.checkout_date ? formatIsoToYyyymmdd(h.checkout_date) : '';
         document.getElementById('hotel-name-input').value = h?.name || '';
         document.getElementById('hotel-address-input').value = h?.address || '';
         document.getElementById('hotel-note-input').value = h?.note || '';
+        document.getElementById('hotel-dinner-input').checked = Boolean(h?.has_dinner);
+        document.getElementById('hotel-breakfast-input').checked = Boolean(h?.has_breakfast);
+        document.getElementById('hotel-sync-input').checked = idx < 0;
         document.getElementById('hotel-editor').classList.remove('hidden');
-        document.getElementById('hotel-dates-input').focus();
+        document.getElementById('hotel-checkin-input').focus();
       };
       document.getElementById('btn-add-hotel').addEventListener('click', () => openHotelEditor(-1));
       document.getElementById('btn-cancel-hotel').addEventListener('click', () => {
@@ -2543,9 +2666,27 @@
         e.preventDefault();
         const trip = getActiveTrip();
         if (!trip) return;
+        const checkinIso = parseYyyymmddToIso(document.getElementById('hotel-checkin-input').value);
+        const checkoutIso = parseYyyymmddToIso(document.getElementById('hotel-checkout-input').value);
+        if (!checkinIso || !checkoutIso) {
+          showToast('請輸入正確的 8 位數字入住／退房日期（例：20261122）');
+          return;
+        }
+        const inMs = Date.parse(checkinIso);
+        const outMs = Date.parse(checkoutIso);
+        if (outMs < inMs) {
+          showToast('退房日期不能早於入住日期');
+          return;
+        }
+        const nights = Math.max(1, Math.round((outMs - inMs) / 86400000));
+        const fmtMd = (iso) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
         const idx = Number(document.getElementById('hotel-edit-idx').value);
         const entry = {
-          dates: document.getElementById('hotel-dates-input').value.trim(),
+          dates: `${fmtMd(checkinIso)}–${fmtMd(checkoutIso)} (${nights}晚)`,
+          checkin_date: checkinIso,
+          checkout_date: checkoutIso,
+          has_dinner: document.getElementById('hotel-dinner-input').checked,
+          has_breakfast: document.getElementById('hotel-breakfast-input').checked,
           name: document.getElementById('hotel-name-input').value.trim(),
           address: document.getElementById('hotel-address-input').value.trim(),
           note: document.getElementById('hotel-note-input').value.trim()
@@ -2555,9 +2696,13 @@
         else hotels.push(entry);
         try {
           await saveTripOverview(trip, { ...(trip.overview || {}), hotels });
+          let synced = 0;
+          if (document.getElementById('hotel-sync-input').checked) {
+            synced = await syncHotelToTimeline(trip, entry);
+          }
           document.getElementById('hotel-editor').classList.add('hidden');
-          renderTripHeader();
-          showToast('住宿資訊已儲存！');
+          renderView();
+          showToast(synced > 0 ? `住宿已儲存，並新增 ${synced} 筆項目到行程表！` : '住宿資訊已儲存！');
         } catch (err) {
           showToast(`儲存失敗：${err.message || ''}`);
         }
@@ -2568,7 +2713,13 @@
         const trip = getActiveTrip();
         if (!trip) return;
         const idx = Number(btn.dataset.idx);
-        if (btn.dataset.hotelAction === 'edit') {
+        if (btn.dataset.hotelAction === 'sync') {
+          const h = (trip.overview?.hotels || [])[idx];
+          if (!h) return;
+          const synced = await syncHotelToTimeline(trip, h);
+          renderView();
+          showToast(synced > 0 ? `已新增 ${synced} 筆項目到行程表！` : '行程表已有相同項目');
+        } else if (btn.dataset.hotelAction === 'edit') {
           openHotelEditor(idx);
         } else if (btn.dataset.hotelAction === 'delete') {
           const hotels = [...(trip.overview?.hotels || [])];
