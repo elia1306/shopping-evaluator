@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.18</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.19</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -229,10 +229,6 @@
                   <label class="inline-flex cursor-pointer items-center gap-1.5 font-bold">
                     <input id="hotel-breakfast-input" type="checkbox" class="h-4 w-4 accent-[#3E3A39]" />
                     <span>隔天含早餐</span>
-                  </label>
-                  <label class="inline-flex cursor-pointer items-center gap-1.5 font-bold text-[#2563EB]">
-                    <input id="hotel-sync-input" type="checkbox" checked class="h-4 w-4 accent-[#3E3A39]" />
-                    <span>儲存並新增到行程表</span>
                   </label>
                 </div>
                 <div class="flex justify-end gap-2">
@@ -744,7 +740,7 @@
         case 'map':
           return wrap(`<path d="M4.5 7.5l6.5-2.5 6 2.5 6.5-2.5v15l-6.5 2.5-6-2.5-6.5 2.5v-15z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M11 5v15M17 7.5v15" stroke="#3E3A39" stroke-width="1.8"/>`);
         case 'refresh':
-          return wrap(`<circle cx="14" cy="14" r="9.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/><path d="M18.5 11.5A5.5 5.5 0 009 10.5M9.5 16.5A5.5 5.5 0 0019 17.5" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/><path d="M19 8.5v3.5h-3.5M9 19.5V16h3.5" stroke="#3E3A39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`);
+          return wrap(`<path d="M21 11.5A7.5 7.5 0 007.5 9.2M7 16.5A7.5 7.5 0 0020.5 18.8" stroke="#3E3A39" stroke-width="2.4" stroke-linecap="round"/><path d="M21.5 7v4.8H16.7" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 21v-4.8h4.8" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`);
         default:
           return wrap(`<circle cx="14" cy="14" r="7" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2"/>`);
       }
@@ -1427,7 +1423,6 @@
               <div class="flex shrink-0 items-center gap-1">
                 <a href="${buildMapsUrl({ name: h.name, address: h.address })}" target="_blank" rel="noopener noreferrer" class="ehon-btn inline-flex items-center gap-1 rounded-xl bg-[#B9DAA5] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39]">${getEhonSvg('pin', 'w-3.5 h-3.5')} Google Maps</a>
                 ${isReadOnlyUI() ? '' : `
-                  ${(h.checkin_date && h.checkout_date) ? `<button type="button" data-hotel-action="sync" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#D8B4E2]/55 px-2 py-0.5 text-[11px] font-bold hover:bg-[#D8B4E2]">＋ 加到行程</button>` : ''}
                   <button type="button" data-hotel-action="edit" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F6D27A]/40">編輯</button>
                   <button type="button" data-hotel-action="delete" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F2A497]/50">刪除</button>
                 `}
@@ -2702,7 +2697,6 @@
         document.getElementById('hotel-note-input').value = h?.note || '';
         document.getElementById('hotel-dinner-input').checked = Boolean(h?.has_dinner);
         document.getElementById('hotel-breakfast-input').checked = Boolean(h?.has_breakfast);
-        document.getElementById('hotel-sync-input').checked = idx < 0;
         document.getElementById('hotel-editor').classList.remove('hidden');
         document.getElementById('hotel-checkin-input').focus();
       };
@@ -2769,13 +2763,10 @@
         else hotels.push(entry);
         try {
           await saveTripOverview(trip, { ...(trip.overview || {}), hotels });
-          let synced = 0;
-          if (document.getElementById('hotel-sync-input').checked) {
-            synced = await syncHotelToTimeline(trip, entry);
-          }
+          const synced = await syncHotelToTimeline(trip, entry);
           document.getElementById('hotel-editor').classList.add('hidden');
           renderView();
-          showToast(synced > 0 ? `住宿已儲存，並新增 ${synced} 筆項目到行程表！` : '住宿資訊已儲存！');
+          showToast(synced > 0 ? `住宿已儲存，並自動同步 ${synced} 筆到行程表！` : '住宿資訊已儲存！');
         } catch (err) {
           showToast(`儲存失敗：${err.message || ''}`);
         }
@@ -2786,13 +2777,7 @@
         const trip = getActiveTrip();
         if (!trip) return;
         const idx = Number(btn.dataset.idx);
-        if (btn.dataset.hotelAction === 'sync') {
-          const h = (trip.overview?.hotels || [])[idx];
-          if (!h) return;
-          const synced = await syncHotelToTimeline(trip, h);
-          renderView();
-          showToast(synced > 0 ? `已新增 ${synced} 筆項目到行程表！` : '行程表已有相同項目');
-        } else if (btn.dataset.hotelAction === 'edit') {
+        if (btn.dataset.hotelAction === 'edit') {
           openHotelEditor(idx);
         } else if (btn.dataset.hotelAction === 'delete') {
           const hotels = [...(trip.overview?.hotels || [])];
