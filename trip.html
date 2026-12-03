@@ -79,7 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.9</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.10</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -261,8 +261,8 @@
             <input id="field-day" type="number" min="1" max="30" required class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
           <div>
-            <label for="field-date" class="mb-1 block font-bold">日期</label>
-            <input id="field-date" type="date" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
+            <label for="field-date" class="mb-1 block font-bold">日期 (YYYYMMDD)</label>
+            <input id="field-date" type="text" inputmode="numeric" maxlength="10" placeholder="如 20270120" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
           <div id="start-time-top-wrap">
             <label id="label-start-time" for="field-start-time" class="mb-1 block font-bold">開始時間</label>
@@ -455,12 +455,12 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="trip-start-input" class="mb-1 block font-bold">出發日期 *</label>
-            <input id="trip-start-input" type="date" required class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
+            <label for="trip-start-input" class="mb-1 block font-bold">出發日期 (YYYYMMDD) *</label>
+            <input id="trip-start-input" type="text" inputmode="numeric" maxlength="10" required placeholder="如 20270120" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
           <div>
-            <label for="trip-end-input" class="mb-1 block font-bold">回程日期 *</label>
-            <input id="trip-end-input" type="date" required class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
+            <label for="trip-end-input" class="mb-1 block font-bold">回程日期 (YYYYMMDD) *</label>
+            <input id="trip-end-input" type="text" inputmode="numeric" maxlength="10" required placeholder="如 20270125" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -475,12 +475,11 @@
               <option value="EU">歐洲德法義瑞（-7h）</option>
               <option value="UK">英國倫敦（-8h）</option>
               <option value="USW">美國西岸（-16h）</option>
-              <option value="CUSTOM">其他（自訂時差）</option>
             </select>
           </div>
           <div>
-            <label for="trip-tz-input" class="mb-1 block font-bold">時差 (小時)</label>
-            <input id="trip-tz-input" type="number" step="0.5" min="-20" max="20" value="1" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
+            <label for="trip-tz-input" class="mb-1 block font-bold">時差 (自動)</label>
+            <input id="trip-tz-input" type="text" readonly value="+1h" class="w-full cursor-not-allowed rounded-xl border-2 border-[#3E3A39]/40 bg-[#F4EFE6] px-3 py-2 text-sm font-bold text-[#3E3A39]/75 outline-none" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-3">
@@ -1991,6 +1990,28 @@
 
     let transitDurationManual = false;
 
+    function formatIsoToYyyymmdd(iso) {
+      const m = String(iso || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[1]}${m[2]}${m[3]}` : String(iso || '').trim();
+    }
+
+    function parseYyyymmddToIso(raw) {
+      const digits = String(raw || '').trim().replace(/[^\d]/g, '');
+      if (digits.length !== 8) return null;
+      const y = Number(digits.slice(0, 4));
+      const m = Number(digits.slice(4, 6));
+      const d = Number(digits.slice(6, 8));
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== m || dt.getUTCDate() !== d) return null;
+      return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
+    }
+
+    function formatTzBadge(tz) {
+      const n = Number(tz) || 0;
+      if (n === 0) return '0h（無時差）';
+      return `${n > 0 ? '+' : ''}${n}h`;
+    }
+
     const COUNTRY_TZ_MAP = {
       JP: { name: '日本', tz: 1 },
       KR: { name: '韓國', tz: 1 },
@@ -2134,7 +2155,7 @@
         document.getElementById('item-modal-title').textContent = '編輯行程項目';
         document.getElementById('field-id').value = item.id;
         document.getElementById('field-day').value = item.day_number || 1;
-        document.getElementById('field-date').value = item.item_date || computeDateForDay(trip, item.day_number || 1);
+        document.getElementById('field-date').value = formatIsoToYyyymmdd(item.item_date || computeDateForDay(trip, item.day_number || 1));
         document.getElementById('field-start-time').value = item.start_time || '';
         document.getElementById('field-end-time').value = item.end_time || '';
         document.getElementById('field-transit-start').value = item.start_time || '';
@@ -2167,7 +2188,7 @@
           ? '新增子行程'
           : (isTransitPreset ? '插入交通／移動' : '新增行程項目');
         document.getElementById('field-day').value = d;
-        document.getElementById('field-date').value = computeDateForDay(trip, d);
+        document.getElementById('field-date').value = formatIsoToYyyymmdd(computeDateForDay(trip, d));
         if (preset?.category) document.getElementById('field-category').value = preset.category;
         if (preset?.startTime) {
           document.getElementById('field-start-time').value = preset.startTime;
@@ -2198,15 +2219,16 @@
         document.getElementById('trip-id-input').value = t.id;
         document.getElementById('trip-title-input').value = t.title || '';
         document.getElementById('trip-dest-input').value = t.destination || '';
-        document.getElementById('trip-start-input').value = t.start_date || '';
-        document.getElementById('trip-end-input').value = t.end_date || '';
+        document.getElementById('trip-start-input').value = formatIsoToYyyymmdd(t.start_date || '');
+        document.getElementById('trip-end-input').value = formatIsoToYyyymmdd(t.end_date || '');
         const cMeta = getTripCountryMeta(t);
-        document.getElementById('trip-country-input').value = COUNTRY_TZ_MAP[cMeta.country] ? cMeta.country : 'CUSTOM';
-        document.getElementById('trip-tz-input').value = cMeta.tz;
+        const countryKey = COUNTRY_TZ_MAP[cMeta.country] ? cMeta.country : 'JP';
+        document.getElementById('trip-country-input').value = countryKey;
+        document.getElementById('trip-tz-input').value = formatTzBadge(COUNTRY_TZ_MAP[countryKey].tz);
       } else {
         document.getElementById('trip-modal-title').textContent = '建立新旅程';
         document.getElementById('trip-country-input').value = 'JP';
-        document.getElementById('trip-tz-input').value = 1;
+        document.getElementById('trip-tz-input').value = formatTzBadge(COUNTRY_TZ_MAP.JP.tz);
       }
       const m = document.getElementById('trip-modal');
       m.classList.remove('hidden');
@@ -2604,7 +2626,7 @@
       document.getElementById('field-day').addEventListener('change', e => {
         const d = Number(e.target.value) || 1;
         const dateEl = document.getElementById('field-date');
-        if (!dateEl.value) dateEl.value = computeDateForDay(getActiveTrip(), d);
+        if (!dateEl.value) dateEl.value = formatIsoToYyyymmdd(computeDateForDay(getActiveTrip(), d));
         populateParentSelect(d, document.getElementById('field-id').value, document.getElementById('field-parent-id').value);
       });
       document.getElementById('btn-apply-json').addEventListener('click', () => applyJsonInput(document.getElementById('field-json-paste').value));
@@ -2719,12 +2741,20 @@
             ? (document.getElementById('field-transit-end').value.trim() || document.getElementById('field-end-time').value.trim())
             : document.getElementById('field-end-time').value.trim());
 
+        const rawDateInput = document.getElementById('field-date').value.trim();
+        const parsedItemDate = rawDateInput ? parseYyyymmddToIso(rawDateInput) : null;
+        if (rawDateInput && !parsedItemDate) {
+          showToast('日期格式請輸入 8 位數字（例：20270120）');
+          document.getElementById('field-date').focus();
+          return;
+        }
+
         const item = {
           id: id || crypto.randomUUID(),
           trip_id: trip.id,
           parent_id: isTransitCat ? null : (document.getElementById('field-parent-id').value || null),
           day_number: dayNum,
-          item_date: document.getElementById('field-date').value || computeDateForDay(trip, dayNum) || null,
+          item_date: parsedItemDate || computeDateForDay(trip, dayNum) || null,
           start_time: startVal,
           end_time: endVal,
           sort_order: existing ? existing.sort_order : 50,
@@ -2776,26 +2806,26 @@
       document.getElementById('trip-modal').addEventListener('click', e => { if (e.target.id === 'trip-modal') closeTripModal(); });
 
       document.getElementById('trip-country-input').addEventListener('change', e => {
-        const preset = COUNTRY_TZ_MAP[e.target.value];
-        if (preset) document.getElementById('trip-tz-input').value = preset.tz;
-      });
-      document.getElementById('trip-tz-input').addEventListener('input', () => {
-        const val = Number(document.getElementById('trip-tz-input').value);
-        const sel = document.getElementById('trip-country-input');
-        const preset = COUNTRY_TZ_MAP[sel.value];
-        if (preset && preset.tz !== val) sel.value = 'CUSTOM';
+        const preset = COUNTRY_TZ_MAP[e.target.value] || COUNTRY_TZ_MAP.JP;
+        document.getElementById('trip-tz-input').value = formatTzBadge(preset.tz);
       });
 
       document.getElementById('trip-form').addEventListener('submit', async e => {
         e.preventDefault();
         const editId = document.getElementById('trip-id-input').value;
         const countryVal = document.getElementById('trip-country-input').value || 'JP';
-        const tzVal = Number(document.getElementById('trip-tz-input').value);
+        const tzVal = COUNTRY_TZ_MAP[countryVal]?.tz ?? 1;
+        const startIso = parseYyyymmddToIso(document.getElementById('trip-start-input').value);
+        const endIso = parseYyyymmddToIso(document.getElementById('trip-end-input').value);
+        if (!startIso || !endIso) {
+          showToast('請輸入正確的 8 位數字日期（例：20270120）');
+          return;
+        }
         const payload = {
           title: document.getElementById('trip-title-input').value.trim(),
           destination: document.getElementById('trip-dest-input').value.trim(),
-          start_date: document.getElementById('trip-start-input').value,
-          end_date: document.getElementById('trip-end-input').value
+          start_date: startIso,
+          end_date: endIso
         };
 
         try {
