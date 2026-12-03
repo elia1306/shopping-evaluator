@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.16</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.17</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1607,6 +1607,13 @@
 
           ${stepsHtml}
 
+          ${item.notes ? `
+            <div class="mt-2 rounded-xl border border-[#3E3A39]/20 bg-white/80 px-2.5 py-1.5 text-xs text-[#3E3A39]">
+              <div class="flex items-center gap-1 font-bold">${getEhonSvg('note', 'w-3.5 h-3.5')} 備註</div>
+              ${formatReadableBlock(item.notes)}
+            </div>
+          ` : ''}
+
           ${subCount > 0 ? `
             <div class="mt-2.5">
               <button type="button" data-action="toggle-subs" data-id="${escapeHtml(item.id)}" class="rounded-xl border-2 border-[#3E3A39] bg-[#B9DAA5]/65 px-2.5 py-0.5 text-[11px] font-bold text-[#3E3A39] hover:brightness-95">
@@ -1620,12 +1627,6 @@
               <div class="rounded-xl border-2 border-[#3E3A39]/25 bg-white/85 px-3 py-2 text-xs text-[#3E3A39]">
                 <div class="flex items-center gap-1 font-bold">${modeMeta.svg} 轉乘／路線補充</div>
                 ${formatReadableBlock(tMeta.summary)}
-              </div>
-            ` : ''}
-            ${item.notes ? `
-              <div class="rounded-xl border-2 border-[#3E3A39]/20 bg-[#F6D27A]/15 px-3 py-2 text-xs text-[#3E3A39]">
-                <div class="flex items-center gap-1 font-bold">${getEhonSvg('note', 'w-3.5 h-3.5')} 備註</div>
-                ${formatReadableBlock(item.notes)}
               </div>
             ` : ''}
             ${(item.image_url || item.image) ? `
@@ -1717,6 +1718,13 @@
             ` : ''}
           </div>
 
+          ${item.notes ? `
+            <div class="mt-2 rounded-xl border border-[#3E3A39]/20 bg-white/75 px-2.5 py-1.5 text-xs text-[#3E3A39]">
+              <div class="flex items-center gap-1 font-bold">${getEhonSvg('note', 'w-3.5 h-3.5')} 備註</div>
+              ${formatReadableBlock(item.notes)}
+            </div>
+          ` : ''}
+
           ${(!isSub && subCount > 0) ? `
             <div class="mt-2.5">
               <button type="button" data-action="toggle-subs" data-id="${escapeHtml(item.id)}" class="rounded-xl border-2 border-[#3E3A39] bg-[#B9DAA5]/65 px-2.5 py-0.5 text-[11px] font-bold text-[#3E3A39] hover:brightness-95">
@@ -1731,12 +1739,6 @@
               <div class="rounded-xl border-2 border-[#3E3A39]/25 bg-[#A8D3E6]/20 px-3 py-2 text-xs text-[#3E3A39]">
                 <div class="flex items-center gap-1 font-bold">${getEhonSvg(tMeta.mode || '🚆', 'w-3.5 h-3.5')} 交通</div>
                 ${formatReadableBlock(tMeta.summary)}
-              </div>
-            ` : ''}
-            ${item.notes ? `
-              <div class="rounded-xl border-2 border-[#3E3A39]/20 bg-[#F6D27A]/15 px-3 py-2 text-xs text-[#3E3A39]">
-                <div class="flex items-center gap-1 font-bold">${getEhonSvg('note', 'w-3.5 h-3.5')} 備註</div>
-                ${formatReadableBlock(item.notes)}
               </div>
             ` : ''}
             ${(item.image_url || item.image) ? `
@@ -2595,13 +2597,22 @@
 
         let addedCount = 0;
         const addIfNotExists = async (itemData) => {
-          const exists = state.items.some(x =>
+          const existingItem = state.items.find(x =>
             x.trip_id === trip.id &&
             Number(x.day_number) === Number(itemData.day_number) &&
             x.category === itemData.category &&
             x.title === itemData.title
           );
-          if (exists) return;
+          if (existingItem) {
+            if (itemData.notes !== undefined && existingItem.notes !== itemData.notes ||
+                itemData.address !== undefined && existingItem.address !== itemData.address) {
+              existingItem.notes = itemData.notes ?? existingItem.notes;
+              existingItem.address = itemData.address ?? existingItem.address;
+              if (currentUser) await saveItemToCloud(existingItem);
+              addedCount++;
+            }
+            return;
+          }
           const item = {
             id: crypto.randomUUID(),
             trip_id: trip.id,
