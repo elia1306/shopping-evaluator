@@ -38,6 +38,12 @@
       box-shadow: 0 3px 0 #B9DAA5;
       background-color: #F1F8EC !important;
     }
+    .ehon-box-transit {
+      border: 2.5px solid #3E3A39 !important;
+      border-radius: 20px !important;
+      box-shadow: 0 3px 0 #A8D3E6;
+      background-color: #F2F9FC !important;
+    }
     .ehon-btn {
       border: 2.5px solid #3E3A39 !important;
       box-shadow: 0 2px 0 #3E3A39;
@@ -302,6 +308,47 @@
           <label for="field-transit-info" class="mb-1 block font-bold">交通方式／轉乘路線</label>
           <input id="field-transit-info" type="text" placeholder="例：錦糸町駅 → 半蔵門線 → 水天宮前駅（8分3站）" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
         </div>
+
+        <!-- Structured Transit & Multi-Step Builder (auto-expands when category === '交通') -->
+        <details id="transit-builder-section" class="rounded-2xl border-2 border-[#3E3A39]/30 bg-[#A8D3E6]/20 p-3">
+          <summary class="cursor-pointer text-xs font-bold text-[#3E3A39]">🚆 移動細節與多步驟時間線（起訖點・耗時・報到／轉乘順序）</summary>
+          <div class="mt-3 space-y-3">
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-4">
+              <div>
+                <label for="field-transit-mode" class="mb-1 block font-bold">交通工具</label>
+                <select id="field-transit-mode" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none">
+                  <option value="🚆">🚆 電車／新幹線</option>
+                  <option value="✈️">✈️ 飛機航班</option>
+                  <option value="🚐">🚐 包車／計程車</option>
+                  <option value="🚌">🚌 巴士</option>
+                  <option value="🚶">🚶 步行</option>
+                  <option value="🚢">🚢 船班</option>
+                </select>
+              </div>
+              <div>
+                <label for="field-transit-origin" class="mb-1 block font-bold">出發地</label>
+                <input id="field-transit-origin" type="text" placeholder="例：桃園機場 T1" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="field-transit-destination" class="mb-1 block font-bold">目的地</label>
+                <input id="field-transit-destination" type="text" placeholder="例：成田機場 T2" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="field-transit-duration" class="mb-1 block font-bold">移動耗時</label>
+                <input id="field-transit-duration" type="text" placeholder="例：3h 10m" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[#3E3A39]/25 bg-white/80 p-2.5">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="font-bold text-[#3E3A39]">⏱️ 依序時間步驟（選填，適合報到 → 起飛 → 抵達）</span>
+                <button id="btn-add-transit-step" type="button" class="ehon-btn rounded-xl bg-[#F6D27A] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39]">＋ 新增步驟</button>
+              </div>
+              <div id="transit-steps-list" class="space-y-2"></div>
+              <p id="transit-steps-empty" class="text-[11px] text-[#3E3A39]/60">尚未新增細部步驟；若只需單純移動，填上方起訖點與耗時即可。</p>
+            </div>
+          </div>
+        </details>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -696,6 +743,62 @@
       const query = [obj?.location_name || obj?.name, obj?.address, obj?.title].filter(Boolean).join(' ');
       if (!query.trim()) return 'https://www.google.com/maps';
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    const TRANSIT_META_PREFIX = '__TRANSIT_JSON__';
+
+    /** Parse transit_info string into structured transit metadata (backward-compatible with plain text). */
+    function parseTransitMeta(raw) {
+      const str = String(raw ?? '').trim();
+      const empty = { mode: '🚆', origin: '', destination: '', duration: '', summary: '', steps: [], isStructured: false };
+      if (!str) return empty;
+      if (str.startsWith(TRANSIT_META_PREFIX)) {
+        try {
+          const parsed = JSON.parse(str.slice(TRANSIT_META_PREFIX.length));
+          const steps = Array.isArray(parsed?.steps)
+            ? parsed.steps
+                .map(s => ({
+                  time: String(s?.time ?? '').trim(),
+                  label: String(s?.label ?? '').trim(),
+                  duration: String(s?.duration ?? '').trim()
+                }))
+                .filter(s => s.time || s.label || s.duration)
+            : [];
+          return {
+            mode: String(parsed?.mode || '🚆').trim() || '🚆',
+            origin: String(parsed?.origin || '').trim(),
+            destination: String(parsed?.destination || '').trim(),
+            duration: String(parsed?.duration || '').trim(),
+            summary: String(parsed?.summary || '').trim(),
+            steps,
+            isStructured: true
+          };
+        } catch {
+          return { ...empty, summary: str };
+        }
+      }
+      return { ...empty, summary: str };
+    }
+
+    /** Serialize structured transit metadata back to transit_info string (plain text when no structured fields used). */
+    function serializeTransitMeta(meta) {
+      const mode = String(meta?.mode || '🚆').trim() || '🚆';
+      const origin = String(meta?.origin || '').trim();
+      const destination = String(meta?.destination || '').trim();
+      const duration = String(meta?.duration || '').trim();
+      const summary = String(meta?.summary || '').trim();
+      const steps = Array.isArray(meta?.steps)
+        ? meta.steps
+            .map(s => ({
+              time: String(s?.time ?? '').trim(),
+              label: String(s?.label ?? '').trim(),
+              duration: String(s?.duration ?? '').trim()
+            }))
+            .filter(s => s.time || s.label || s.duration)
+        : [];
+      const hasStructured = Boolean(origin || destination || duration || steps.length || (mode && mode !== '🚆'));
+      if (!hasStructured) return summary;
+      return TRANSIT_META_PREFIX + JSON.stringify({ mode, origin, destination, duration, summary, steps });
     }
 
     function loadLocalData() {
@@ -1177,7 +1280,134 @@
       `;
     }
 
+    function renderTransitCard(item, subCount = 0) {
+      const tMeta = parseTransitMeta(item.transit_info);
+      const modeIcon = tMeta.mode || '🚆';
+      const timeStr = item.start_time
+        ? (item.end_time ? `${item.start_time} → ${item.end_time}` : item.start_time)
+        : '彈性時間';
+      const hasMapTarget = Boolean(item.google_maps_url || item.location_name || item.address);
+      const mapsUrl = buildMapsUrl(item);
+      const isCardOpen = expandedCardIds.has(item.id);
+      const cardClass = item.is_optional ? 'ehon-box-optional' : 'ehon-box-transit';
+      const hasDetails = Boolean(tMeta.summary || item.notes || item.image_url || item.image || !isShareMode);
+
+      const stepsHtml = tMeta.steps.length ? `
+        <div class="mt-2.5 rounded-xl border border-[#3E3A39]/25 bg-white/90 px-3 py-2">
+          ${tMeta.steps.map((step, idx) => {
+            const isLast = idx === tMeta.steps.length - 1;
+            return `
+              <div class="flex items-stretch gap-2 text-xs">
+                <div class="flex w-3 shrink-0 flex-col items-center pt-1.5">
+                  <span class="h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px] border-[#3E3A39] ${isLast ? 'bg-[#B9DAA5]' : 'bg-[#F6D27A]'}"></span>
+                  ${isLast ? '' : '<span class="my-0.5 w-0.5 flex-1 bg-[#3E3A39]/30"></span>'}
+                </div>
+                <div class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 ${isLast ? 'pb-0.5' : 'pb-2'}">
+                  ${step.time ? `<span class="shrink-0 font-bold text-[#3E3A39]">${escapeHtml(step.time)}</span>` : ''}
+                  <span class="min-w-0 flex-1 text-[#3E3A39]/90">${escapeHtml(step.label || '')}</span>
+                  ${step.duration ? `<span class="shrink-0 rounded-lg border border-[#3E3A39]/35 bg-[#F6D27A]/55 px-1.5 py-0.5 text-[10px] font-bold text-[#3E3A39]">⏱ ${escapeHtml(step.duration)}</span>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <article class="${cardClass} p-3 sm:p-3.5 transition ${item.is_done ? 'opacity-65' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 cursor-pointer" data-action="toggle-card" data-id="${escapeHtml(item.id)}">
+              ${item.is_optional ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F2A497] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">💡 備選</span>' : ''}
+              <span class="rounded-xl border-2 border-[#3E3A39] bg-[#A8D3E6] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${escapeHtml(modeIcon)} 移動／交通</span>
+              <span class="text-[11px] font-bold text-[#3E3A39]/80">🕒 ${escapeHtml(timeStr)}</span>
+              ${tMeta.duration ? `<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">⏱ ${escapeHtml(tMeta.duration)}</span>` : ''}
+              ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">🎫 ${escapeHtml(item.reservation_code)}</button>` : ''}
+              ${item.cost_note ? `<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">💴 ${escapeHtml(item.cost_note)}</span>` : ''}
+            </div>
+
+            <div class="flex shrink-0 items-center gap-1.5">
+              ${hasMapTarget ? `
+                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="ehon-btn inline-flex items-center gap-1 rounded-full bg-[#B9DAA5] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39] hover:brightness-95">
+                  📍 地圖
+                </a>
+              ` : ''}
+              ${hasDetails ? `
+                <button type="button" data-action="toggle-card" data-id="${escapeHtml(item.id)}" class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#FFFCF6] text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40" title="展開或收合詳情">
+                  ${isCardOpen ? '⌃' : '⌄'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="mt-2 cursor-pointer" data-action="toggle-card" data-id="${escapeHtml(item.id)}">
+            <h3 class="text-sm sm:text-base font-bold leading-snug text-[#3E3A39] ${item.is_done ? 'line-through' : ''}">${escapeHtml(item.title)}</h3>
+            ${(tMeta.origin || tMeta.destination) ? `
+              <div class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#3E3A39]/30 bg-white/90 px-2.5 py-1 text-xs font-bold text-[#3E3A39]">
+                <span>${escapeHtml(tMeta.origin || '出發地')}</span>
+                <span class="text-[#3E3A39]/55">──▶</span>
+                <span>${escapeHtml(tMeta.destination || '目的地')}</span>
+              </div>
+            ` : ''}
+            ${(!tMeta.steps.length && tMeta.summary) ? `
+              <p class="mt-1.5 text-xs leading-relaxed text-[#3E3A39]/80">${escapeHtml(tMeta.summary)}</p>
+            ` : ''}
+          </div>
+
+          ${stepsHtml}
+
+          ${subCount > 0 ? `
+            <div class="mt-2.5">
+              <button type="button" data-action="toggle-subs" data-id="${escapeHtml(item.id)}" class="rounded-xl border-2 border-[#3E3A39] bg-[#B9DAA5]/65 px-2.5 py-0.5 text-[11px] font-bold text-[#3E3A39] hover:brightness-95">
+                ${expandedParentIds.has(item.id) ? `▾ 收合子行程 (${subCount})` : `▸ 展開子行程 (${subCount})`}
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="${isCardOpen ? 'mt-3 space-y-2 border-t-2 border-dashed border-[#3E3A39]/20 pt-3' : 'hidden'}">
+            ${(tMeta.steps.length && tMeta.summary) ? `
+              <div class="rounded-xl border-2 border-[#3E3A39]/25 bg-white/85 px-3 py-2 text-xs text-[#3E3A39]">
+                <div class="font-bold">🚆 轉乘／路線補充</div>
+                ${formatReadableBlock(tMeta.summary)}
+              </div>
+            ` : ''}
+            ${item.notes ? `
+              <div class="rounded-xl border-2 border-[#3E3A39]/20 bg-[#F6D27A]/15 px-3 py-2 text-xs text-[#3E3A39]">
+                <div class="font-bold">📝 備註</div>
+                ${formatReadableBlock(item.notes)}
+              </div>
+            ` : ''}
+            ${(item.image_url || item.image) ? `
+              <div>
+                <button type="button" data-action="zoom-photo" data-id="${escapeHtml(item.id)}" class="group inline-flex flex-col items-start gap-1 rounded-2xl border-2 border-[#3E3A39] bg-white p-2 text-left transition hover:bg-[#F6D27A]/20">
+                  <span class="text-[11px] font-bold text-[#3E3A39]">🗺️ 導覽地圖（點擊放大）</span>
+                  <img src="${escapeHtml(item.image_url || item.image)}" alt="${escapeHtml(item.title)} 地圖" loading="lazy" class="max-h-40 rounded-xl border border-[#3E3A39]/30 object-contain" />
+                </button>
+              </div>
+            ` : ''}
+
+            ${isReadOnlyUI() ? '' : `
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1 text-[11px] font-bold">
+                  <input type="checkbox" data-action="toggle-done" data-id="${escapeHtml(item.id)}" ${item.is_done ? 'checked' : ''} class="accent-[#3E3A39]" />
+                  <span>${item.is_done ? '已完成' : '待進行'}</span>
+                </label>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-action="add-sub" data-id="${escapeHtml(item.id)}" data-day="${item.day_number || 1}" class="ehon-btn rounded-xl bg-[#A8D3E6]/70 px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:brightness-95">＋ 子行程</button>
+                  <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">編輯</button>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F2A497]/50">刪除</button>
+                </div>
+              </div>
+            `}
+          </div>
+        </article>
+      `;
+    }
+
     function renderItemCard(item, isSub = false, subCount = 0) {
+      if (!isSub && item.category === '交通') {
+        return renderTransitCard(item, subCount);
+      }
+      const tMeta = parseTransitMeta(item.transit_info);
       const catColor = CATEGORY_COLORS[item.category] || 'bg-[#FFFCF6]';
       const catIcon = CATEGORY_ICONS[item.category] || '📌';
       const timeStr = item.start_time
@@ -1241,10 +1471,10 @@
 
           <!-- Expandable Detail Body -->
           <div class="${isCardOpen ? 'mt-3 space-y-2 border-t-2 border-dashed border-[#3E3A39]/20 pt-3' : 'hidden'}">
-            ${(item.transit_info && isSub) ? `
+            ${(tMeta.summary && isSub) ? `
               <div class="rounded-xl border-2 border-[#3E3A39]/25 bg-[#A8D3E6]/20 px-3 py-2 text-xs text-[#3E3A39]">
-                <div class="font-bold">🚇 交通</div>
-                ${formatReadableBlock(item.transit_info)}
+                <div class="font-bold">${escapeHtml(tMeta.mode || '🚇')} 交通</div>
+                ${formatReadableBlock(tMeta.summary)}
               </div>
             ` : ''}
             ${item.notes ? `
@@ -1338,35 +1568,66 @@
             </div>
 
             <div class="space-y-3">
-              ${topLevel.map(parent => {
+              ${topLevel.map((parent, idx) => {
                 const subs = childrenByParent.get(parent.id) || [];
                 const isExpanded = expandedParentIds.has(parent.id);
-                const transitPillHtml = parent.transit_info ? `
+                const isTransitItem = parent.category === '交通';
+                const tMeta = parseTransitMeta(parent.transit_info);
+                const transitPillText = [
+                  (tMeta.origin || tMeta.destination) ? `${tMeta.origin || '?'} → ${tMeta.destination || '?'}` : '',
+                  tMeta.duration ? `(${tMeta.duration})` : '',
+                  tMeta.summary
+                ].filter(Boolean).join(' ');
+                const transitPillHtml = (!isTransitItem && transitPillText) ? `
                   <div class="flex items-center gap-2.5 sm:gap-3.5">
                     <div class="flex w-10 shrink-0 justify-center sm:w-12">
                       <div class="h-5 border-l-2 border-dashed border-[#3E3A39]/35"></div>
                     </div>
                     <div ${isReadOnlyUI() ? '' : `data-action="edit-transit" data-id="${escapeHtml(parent.id)}"`} class="flex min-w-0 flex-1 items-start gap-2 rounded-2xl border-2 border-[#3E3A39]/25 bg-white/90 px-3 py-1.5 text-[11px] font-bold leading-snug text-[#3E3A39]/90 ${isReadOnlyUI() ? '' : 'cursor-pointer transition hover:border-[#3E3A39] hover:bg-[#F6D27A]/20'}">
-                      <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#3E3A39] bg-[#B9DAA5] text-[10px]">🚆</span>
-                      <span class="min-w-0 flex-1">${escapeHtml(parent.transit_info)}</span>
+                      <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#3E3A39] bg-[#B9DAA5] text-[10px]">${escapeHtml(tMeta.mode || '🚆')}</span>
+                      <span class="min-w-0 flex-1">${escapeHtml(transitPillText)}</span>
                       ${isReadOnlyUI() ? '' : '<span class="shrink-0 text-[10px] text-[#3E3A39]/55" title="點擊編輯交通">✏️</span>'}
                     </div>
                   </div>
                 ` : '';
+
+                const railHtml = isTransitItem ? `
+                  <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
+                    <span>${escapeHtml(parent.start_time || '--:--')}</span>
+                    <div class="my-1 flex flex-1 flex-col items-center">
+                      <div class="w-0.5 flex-1 border-l-2 border-dashed border-[#3E3A39]/45"></div>
+                      <span class="my-0.5 flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[#3E3A39] bg-[#A8D3E6] text-[10px]">${escapeHtml(tMeta.mode || '🚆')}</span>
+                      <div class="w-0.5 flex-1 border-l-2 border-dashed border-[#3E3A39]/45"></div>
+                    </div>
+                    ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
+                  </div>
+                ` : `
+                  <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/75 sm:w-12">
+                    <span>${escapeHtml(parent.start_time || '--:--')}</span>
+                    <div class="my-1 flex flex-1 flex-col items-center">
+                      <span class="h-2.5 w-2.5 rounded-full border-2 border-[#3E3A39] bg-white"></span>
+                      <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : 'bg-[#B9DAA5]'}"></div>
+                    </div>
+                    ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
+                  </div>
+                `;
+
+                const insertBetweenHtml = (!isReadOnlyUI() && idx < topLevel.length - 1) ? `
+                  <div class="flex items-center gap-2.5 sm:gap-3.5">
+                    <div class="flex w-10 shrink-0 justify-center sm:w-12">
+                      <div class="h-4 border-l-2 border-dashed border-[#3E3A39]/25"></div>
+                    </div>
+                    <button type="button" data-action="insert-transit" data-day="${dayNum}" data-time="${escapeHtml(parent.end_time || parent.start_time || '')}" class="inline-flex items-center gap-1 rounded-full border border-dashed border-[#3E3A39]/35 bg-[#FFFCF6] px-2.5 py-0.5 text-[10px] font-bold text-[#3E3A39]/65 transition hover:border-[#3E3A39] hover:bg-[#A8D3E6]/35 hover:text-[#3E3A39]">
+                      ＋ 插入交通／移動
+                    </button>
+                  </div>
+                ` : '';
+
                 return `
                   <div class="space-y-2.5">
                     ${transitPillHtml}
                     <div class="flex items-stretch gap-2.5 sm:gap-3.5">
-                      <!-- Left Vertical Timeline Rail -->
-                      <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/75 sm:w-12">
-                        <span>${escapeHtml(parent.start_time || '--:--')}</span>
-                        <div class="my-1 flex flex-1 flex-col items-center">
-                          <span class="h-2.5 w-2.5 rounded-full border-2 border-[#3E3A39] bg-white"></span>
-                          <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : 'bg-[#B9DAA5]'}"></div>
-                        </div>
-                        ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
-                      </div>
-
+                      ${railHtml}
                       <div class="min-w-0 flex-1">
                         ${renderItemCard(parent, false, subs.length)}
                         ${(subs.length && isExpanded) ? `
@@ -1376,6 +1637,7 @@
                         ` : ''}
                       </div>
                     </div>
+                    ${insertBetweenHtml}
                   </div>
                 `;
               }).join('')}
@@ -1512,13 +1774,65 @@
       }
     }
 
-    function openItemModal(itemId = null, defaultDay = null, defaultParentId = null) {
+    function renderModalTransitSteps(steps = []) {
+      const listEl = document.getElementById('transit-steps-list');
+      const emptyEl = document.getElementById('transit-steps-empty');
+      if (!listEl || !emptyEl) return;
+      if (!steps.length) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = steps.map((s, idx) => `
+        <div class="transit-step-row flex flex-wrap items-center gap-1.5 sm:flex-nowrap" data-step-index="${idx}">
+          <input type="text" data-step-field="time" value="${escapeHtml(s.time || '')}" placeholder="08:00" class="w-20 shrink-0 rounded-xl border-2 border-[#3E3A39] bg-white px-2 py-1 text-xs font-bold outline-none" />
+          <input type="text" data-step-field="label" value="${escapeHtml(s.label || '')}" placeholder="例：抵達機場報到／起飛" class="min-w-0 flex-1 rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1 text-xs outline-none" />
+          <input type="text" data-step-field="duration" value="${escapeHtml(s.duration || '')}" placeholder="耗時如 3h 10m" class="w-28 shrink-0 rounded-xl border-2 border-[#3E3A39] bg-white px-2 py-1 text-xs outline-none" />
+          <button type="button" data-action="remove-transit-step" class="shrink-0 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/60 px-2 py-1 text-[11px] font-bold text-[#3E3A39] hover:bg-[#F2A497]" title="刪除此步驟">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function collectModalTransitSteps(keepEmpty = false) {
+      const rows = Array.from(document.querySelectorAll('#transit-steps-list .transit-step-row'));
+      const mapped = rows.map(row => ({
+        time: row.querySelector('[data-step-field="time"]')?.value.trim() || '',
+        label: row.querySelector('[data-step-field="label"]')?.value.trim() || '',
+        duration: row.querySelector('[data-step-field="duration"]')?.value.trim() || ''
+      }));
+      return keepEmpty ? mapped : mapped.filter(s => s.time || s.label || s.duration);
+    }
+
+    function syncTransitBuilderVisibility(forceOpen = false) {
+      const section = document.getElementById('transit-builder-section');
+      const cat = document.getElementById('field-category')?.value;
+      if (!section) return;
+      const hasContent = Boolean(
+        document.getElementById('field-transit-origin')?.value.trim() ||
+        document.getElementById('field-transit-destination')?.value.trim() ||
+        document.getElementById('field-transit-duration')?.value.trim() ||
+        collectModalTransitSteps().length
+      );
+      if (forceOpen || cat === '交通' || hasContent) {
+        section.open = true;
+      } else {
+        section.open = false;
+      }
+    }
+
+    function openItemModal(itemId = null, defaultDay = null, defaultParentId = null, preset = null) {
       const trip = getActiveTrip();
       if (!trip) return;
       const form = document.getElementById('item-form');
       form.reset();
       document.getElementById('field-id').value = '';
       document.getElementById('field-json-paste').value = '';
+      document.getElementById('field-transit-mode').value = '🚆';
+      document.getElementById('field-transit-origin').value = '';
+      document.getElementById('field-transit-destination').value = '';
+      document.getElementById('field-transit-duration').value = '';
+      renderModalTransitSteps([]);
       setFormImagePreview('');
 
       if (itemId) {
@@ -1535,7 +1849,13 @@
         document.getElementById('field-location-name').value = item.location_name || '';
         document.getElementById('field-address').value = item.address || '';
         document.getElementById('field-google-maps-url').value = item.google_maps_url || '';
-        document.getElementById('field-transit-info').value = item.transit_info || '';
+        const tMeta = parseTransitMeta(item.transit_info);
+        document.getElementById('field-transit-info').value = tMeta.summary || '';
+        document.getElementById('field-transit-mode').value = tMeta.mode || '🚆';
+        document.getElementById('field-transit-origin').value = tMeta.origin || '';
+        document.getElementById('field-transit-destination').value = tMeta.destination || '';
+        document.getElementById('field-transit-duration').value = tMeta.duration || '';
+        renderModalTransitSteps(tMeta.steps || []);
         document.getElementById('field-reservation-code').value = item.reservation_code || '';
         document.getElementById('field-cost-note').value = item.cost_note || '';
         document.getElementById('field-notes').value = item.notes || '';
@@ -1546,11 +1866,17 @@
         populateParentSelect(item.day_number || 1, item.id, item.parent_id || '');
       } else {
         const d = defaultDay || (filters.day !== 'all' ? Number(filters.day) : 1);
-        document.getElementById('item-modal-title').textContent = defaultParentId ? '新增子行程' : '新增行程項目';
+        const isTransitPreset = preset?.category === '交通';
+        document.getElementById('item-modal-title').textContent = defaultParentId
+          ? '新增子行程'
+          : (isTransitPreset ? '插入交通／移動' : '新增行程項目');
         document.getElementById('field-day').value = d;
         document.getElementById('field-date').value = computeDateForDay(trip, d);
+        if (preset?.category) document.getElementById('field-category').value = preset.category;
+        if (preset?.startTime) document.getElementById('field-start-time').value = preset.startTime;
         populateParentSelect(d, '', defaultParentId || '');
       }
+      syncTransitBuilderVisibility(Boolean(preset?.category === '交通'));
       updatePreviewMapsLink();
       const m = document.getElementById('item-modal');
       m.classList.remove('hidden');
@@ -1623,7 +1949,16 @@
             location_name: row.location_name || '',
             address: row.address || '',
             google_maps_url: row.google_maps_url || '',
-            transit_info: row.transit_info || '',
+            transit_info: (row.origin || row.destination || row.duration || row.transit_mode || Array.isArray(row.transit_steps))
+              ? serializeTransitMeta({
+                  mode: row.transit_mode || '🚆',
+                  origin: row.origin || '',
+                  destination: row.destination || '',
+                  duration: row.duration || '',
+                  summary: row.transit_info || '',
+                  steps: Array.isArray(row.transit_steps) ? row.transit_steps : []
+                })
+              : (row.transit_info || ''),
             reservation_code: row.reservation_code || '',
             cost_note: row.cost_note || '',
             notes: row.notes || '',
@@ -1651,7 +1986,16 @@
       if (d.location_name) document.getElementById('field-location-name').value = d.location_name;
       if (d.address) document.getElementById('field-address').value = d.address;
       if (d.google_maps_url) document.getElementById('field-google-maps-url').value = d.google_maps_url;
-      if (d.transit_info) document.getElementById('field-transit-info').value = d.transit_info;
+      if (d.transit_info != null || d.origin || d.destination || d.duration || d.transit_mode || Array.isArray(d.transit_steps)) {
+        const tMeta = parseTransitMeta(d.transit_info || '');
+        document.getElementById('field-transit-info').value = tMeta.summary || '';
+        document.getElementById('field-transit-mode').value = d.transit_mode || tMeta.mode || '🚆';
+        document.getElementById('field-transit-origin').value = d.origin || tMeta.origin || '';
+        document.getElementById('field-transit-destination').value = d.destination || tMeta.destination || '';
+        document.getElementById('field-transit-duration').value = d.duration || tMeta.duration || '';
+        renderModalTransitSteps(Array.isArray(d.transit_steps) ? d.transit_steps : (tMeta.steps || []));
+        syncTransitBuilderVisibility();
+      }
       if (d.reservation_code) document.getElementById('field-reservation-code').value = d.reservation_code;
       if (d.cost_note) document.getElementById('field-cost-note').value = d.cost_note;
       if (d.notes) document.getElementById('field-notes').value = d.notes;
@@ -1867,6 +2211,13 @@
           openItemModal(null, Number(target.dataset.day));
           return;
         }
+        if (action === 'insert-transit') {
+          openItemModal(null, Number(target.dataset.day), null, {
+            category: '交通',
+            startTime: target.dataset.time || ''
+          });
+          return;
+        }
         if (action === 'add-sub') {
           openItemModal(null, Number(target.dataset.day), target.dataset.id);
           return;
@@ -1954,6 +2305,23 @@
         populateParentSelect(d, document.getElementById('field-id').value, document.getElementById('field-parent-id').value);
       });
       document.getElementById('btn-apply-json').addEventListener('click', () => applyJsonInput(document.getElementById('field-json-paste').value));
+      document.getElementById('field-category').addEventListener('change', () => syncTransitBuilderVisibility());
+      document.getElementById('btn-add-transit-step').addEventListener('click', () => {
+        const steps = collectModalTransitSteps(true);
+        steps.push({ time: '', label: '', duration: '' });
+        renderModalTransitSteps(steps);
+        const inputs = document.querySelectorAll('#transit-steps-list .transit-step-row input[data-step-field="time"]');
+        inputs[inputs.length - 1]?.focus();
+      });
+      document.getElementById('transit-steps-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="remove-transit-step"]');
+        if (!btn) return;
+        const row = btn.closest('.transit-step-row');
+        const idx = Number(row?.dataset.stepIndex);
+        const steps = collectModalTransitSteps(true);
+        if (!Number.isNaN(idx)) steps.splice(idx, 1);
+        renderModalTransitSteps(steps);
+      });
 
       document.getElementById('item-form').addEventListener('submit', async e => {
         e.preventDefault();
@@ -1977,7 +2345,14 @@
           location_name: document.getElementById('field-location-name').value.trim(),
           address: document.getElementById('field-address').value.trim(),
           google_maps_url: document.getElementById('field-google-maps-url').value.trim(),
-          transit_info: document.getElementById('field-transit-info').value.trim(),
+          transit_info: serializeTransitMeta({
+            mode: document.getElementById('field-transit-mode').value,
+            origin: document.getElementById('field-transit-origin').value,
+            destination: document.getElementById('field-transit-destination').value,
+            duration: document.getElementById('field-transit-duration').value,
+            summary: document.getElementById('field-transit-info').value,
+            steps: collectModalTransitSteps()
+          }),
           reservation_code: document.getElementById('field-reservation-code').value.trim(),
           cost_note: document.getElementById('field-cost-note').value.trim(),
           notes: document.getElementById('field-notes').value.trim(),
