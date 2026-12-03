@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.15</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.16</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1017,7 +1017,7 @@
       return {
         ...picked,
         svg: getEhonSvg(picked.icon, 'w-3.5 h-3.5'),
-        railSvg: getEhonSvg(picked.icon, 'w-4 h-4')
+        railSvg: getEhonSvg(picked.icon, 'w-5 h-5')
       };
     }
 
@@ -1671,8 +1671,8 @@
         : (isSub
           ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#B9DAA5] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">↳ 子行程</span>'
           : (isStay
-            ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#D8B4E2] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('stay', 'w-3.5 h-3.5')} 住宿點</span>`
-            : `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('star', 'w-3.5 h-3.5')} 主行程</span>`));
+            ? `<span class="inline-flex items-center justify-center rounded-xl border-2 border-[#3E3A39] bg-[#D8B4E2] px-2 py-0.5 text-[#3E3A39]" title="住宿點">${getEhonSvg('stay', 'w-3.5 h-3.5')}</span>`
+            : `<span class="inline-flex items-center justify-center rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[#3E3A39]" title="主行程">${getEhonSvg('star', 'w-3.5 h-3.5')}</span>`));
 
       const hasDetails = Boolean(item.transit_info || item.notes || item.image_url || item.image || !isShareMode);
 
@@ -1845,34 +1845,34 @@
                 ` : '';
 
                 const railHtml = isTransitItem ? `
-                  <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
+                  <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
                       <div class="w-0.5 flex-1 border-l-2 border-dashed border-[#4E8CA8]/65"></div>
-                      <span class="my-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3E3A39] ${modeMeta.badgeBg}">${modeMeta.railSvg}</span>
+                      <span class="my-0.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#3E3A39] ${modeMeta.badgeBg}">${modeMeta.railSvg}</span>
                       <div class="w-0.5 flex-1 border-l-2 border-dashed border-[#4E8CA8]/65"></div>
                     </div>
                     ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
                   </div>
                 ` : (isStayItem ? `
-                  <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
+                  <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
                     <span>今晚</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
-                      <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#D8B4E2]">${getEhonSvg('stay', 'w-4 h-4')}</span>
+                      <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#D8B4E2]">${getEhonSvg('stay', 'w-5 h-5')}</span>
                       <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : 'bg-[#D8B4E2]'}"></div>
                     </div>
                   </div>
                 ` : (isFoodItem ? `
-                  <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
+                  <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
-                      <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#F6D27A]">${getEhonSvg('美食', 'w-4 h-4')}</span>
+                      <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#F6D27A]">${getEhonSvg('美食', 'w-5 h-5')}</span>
                       <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : 'bg-[#F6D27A]/90'}"></div>
                     </div>
                     ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
                   </div>
                 ` : `
-                  <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/75 sm:w-12">
+                  <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/75 sm:w-12">
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
                       <span class="h-2.5 w-2.5 rounded-full border-2 border-[#3E3A39] bg-white"></span>
@@ -1884,7 +1884,7 @@
 
                 const insertBetweenHtml = (!isReadOnlyUI() && idx < topLevel.length - 1) ? `
                   <div class="flex items-center gap-2 sm:gap-3.5">
-                    <div class="flex w-9 shrink-0 justify-center sm:w-12">
+                    <div class="flex w-10 shrink-0 justify-center sm:w-12">
                       <div class="h-4 border-l-2 border-dashed border-[#3E3A39]/25"></div>
                     </div>
                     <button type="button" data-action="insert-transit" data-day="${dayNum}" data-time="${escapeHtml(parent.end_time || parent.start_time || '')}" class="inline-flex items-center gap-1 rounded-full border border-dashed border-[#3E3A39]/35 bg-[#FFFCF6] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39]/70 transition hover:border-[#3E3A39] hover:bg-[#A8D3E6]/35 hover:text-[#3E3A39] sm:py-0.5 sm:text-[10px]">
