@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.20</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.22</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1028,13 +1028,129 @@
       };
     }
 
+    function parseLegacyFlightRoute(f, trip) {
+      const route = String(f?.route || '');
+      const ymdMatch = route.match(/\b(20\d{2})[-\/]?(\d{2})[-\/]?(\d{2})\b/);
+      const mdMatch = !ymdMatch ? route.match(/(\d{1,2})\/(\d{1,2})/) : null;
+      const baseYear = trip?.start_date ? trip.start_date.slice(0, 4) : String(new Date().getFullYear());
+      const flight_date = f?.flight_date
+        || (ymdMatch ? `${ymdMatch[1]}-${ymdMatch[2]}-${ymdMatch[3]}` : '')
+        || (mdMatch ? `${baseYear}-${String(mdMatch[1]).padStart(2, '0')}-${String(mdMatch[2]).padStart(2, '0')}` : '');
+      const times = route.match(/\b\d{1,2}:\d{2}\b/g) || [];
+      const start_time = f?.start_time || times[0] || '';
+      const end_time = f?.end_time || times[1] || '';
+      let origin = f?.origin || '';
+      let destination = f?.destination || '';
+      if (!origin && !destination && route.includes('→')) {
+        const cleanPart = (p) => p
+          .replace(/\b20\d{2}[-\/]?\d{2}[-\/]?\d{2}\b/g, '')
+          .replace(/\d{1,2}\/\d{1,2}/g, '')
+          .replace(/\b\d{1,2}:\d{2}\b/g, '')
+          .replace(/\(\s*.\s*\)/g, '')
+          .trim();
+        const parts = route.split('→');
+        origin = cleanPart(parts[0]);
+        destination = cleanPart(parts[1]);
+      }
+      return { flight_date, start_time, end_time, origin, destination };
+    }
+
+    function normalizeAndSyncOverviewData(data) {
+      let dirty = false;
+      const items = data.items || [];
+      for (const it of items) {
+        if (((it.category === '飯店早餐' || it.category === '美食') && it.notes === '住宿含隔天早餐') ||
+            ((it.category === '飯店晚餐' || it.category === '美食') && it.notes === '住宿含晚餐')) {
+          it.notes = '';
+          dirty = true;
+        }
+      }
+      const parseUtcMs = (iso) => {
+        const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : NaN;
+      };
+      for (const trip of (data.trips || [])) {
+        const hotels = trip.overview?.hotels || [];
+        for (const h of hotels) {
+          if (!h?.note || !h?.name) continue;
+          for (const it of items) {
+            if (it.trip_id === trip.id && it.category === '住宿' && it.title === h.name && !it.notes) {
+              if (!h.checkin_date || !it.item_date || (it.item_date >= h.checkin_date && (!h.checkout_date || it.item_date < h.checkout_date))) {
+                it.notes = h.note;
+                dirty = true;
+              }
+            }
+          }
+        }
+        if (trip.id === 'default-fuji-2026') continue;
+        const flights = trip.overview?.flights || [];
+        const tripStartMs = trip.start_date ? parseUtcMs(trip.start_date) : NaN;
+        for (const f of flights) {
+          if (f._synced) continue;
+          const parsedF = parseLegacyFlightRoute(f, trip);
+          if (!parsedF.flight_date) continue;
+          const fMs = parseUtcMs(parsedF.flight_date);
+          if (Number.isNaN(fMs)) continue;
+          const dayNum = !Number.isNaN(tripStartMs) ? Math.max(1, Math.round((fMs - tripStartMs) / 86400000) + 1) : 1;
+          const title = `${f.label ? f.label + '：' : ''}${f.airline || '航班'}`;
+          const exists = items.some(x =>
+            x.trip_id === trip.id &&
+            Number(x.day_number) === Number(dayNum) &&
+            x.category === '交通' &&
+            (x.reservation_code === f.airline || x.title === title)
+          );
+          if (!exists) {
+            const cMeta = getTripCountryMeta(trip);
+            const twRe = /台灣|桃園|台北|松山|高雄|台中|小港|TPE|TSA|KHH|RMQ/i;
+            let tz = 0;
+            if (cMeta.tz) {
+              if (twRe.test(parsedF.origin) && !twRe.test(parsedF.destination)) tz = cMeta.tz;
+              else if (twRe.test(parsedF.destination) && !twRe.test(parsedF.origin)) tz = -cMeta.tz;
+            }
+            const duration = computeDurationText(parsedF.start_time, parsedF.end_time, tz);
+            items.push({
+              id: crypto.randomUUID(),
+              trip_id: trip.id,
+              parent_id: null,
+              day_number: dayNum,
+              item_date: parsedF.flight_date,
+              start_time: parsedF.start_time,
+              end_time: parsedF.end_time,
+              sort_order: 10,
+              category: '交通',
+              title,
+              location_name: '',
+              address: '',
+              google_maps_url: '',
+              transit_info: serializeTransitMeta({ mode: '✈️', origin: parsedF.origin, destination: parsedF.destination, duration, summary: '', steps: [] }),
+              reservation_code: f.airline || '',
+              cost_note: '',
+              notes: f.note || '',
+              image: '',
+              image_path: null,
+              image_url: null,
+              is_optional: false,
+              is_done: false
+            });
+            dirty = true;
+          }
+          f._synced = true;
+          dirty = true;
+        }
+      }
+      if (dirty) {
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ trips: data.trips, items })); } catch {}
+      }
+      return data;
+    }
+
     function loadLocalData() {
       try {
         const raw = localStorage.getItem(LOCAL_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed?.trips) && parsed.trips.length) {
-            return { trips: parsed.trips, items: parsed.items || [] };
+            return normalizeAndSyncOverviewData({ trips: parsed.trips, items: parsed.items || [] });
           }
         }
       } catch {}
@@ -2610,14 +2726,15 @@
         if (!trip) return;
         const flights = trip.overview?.flights || [];
         const f = idx >= 0 ? flights[idx] : null;
+        const parsedF = f ? parseLegacyFlightRoute(f, trip) : null;
         document.getElementById('flight-edit-idx').value = String(idx);
         document.getElementById('flight-label-input').value = f?.label || '';
         document.getElementById('flight-airline-input').value = f?.airline || '';
-        document.getElementById('flight-date-input').value = f?.flight_date ? formatIsoToYyyymmdd(f.flight_date) : (trip.start_date ? formatIsoToYyyymmdd(trip.start_date) : '');
-        document.getElementById('flight-start-input').value = f?.start_time || '';
-        document.getElementById('flight-end-input').value = f?.end_time || '';
-        document.getElementById('flight-origin-input').value = f?.origin || '';
-        document.getElementById('flight-dest-input').value = f?.destination || '';
+        document.getElementById('flight-date-input').value = parsedF?.flight_date ? formatIsoToYyyymmdd(parsedF.flight_date) : (trip.start_date ? formatIsoToYyyymmdd(trip.start_date) : '');
+        document.getElementById('flight-start-input').value = parsedF?.start_time || '';
+        document.getElementById('flight-end-input').value = parsedF?.end_time || '';
+        document.getElementById('flight-origin-input').value = parsedF?.origin || '';
+        document.getElementById('flight-dest-input').value = parsedF?.destination || '';
         document.getElementById('flight-note-input').value = f?.note || '';
         document.getElementById('flight-editor').classList.remove('hidden');
         document.getElementById('flight-label-input').focus();
@@ -2653,7 +2770,8 @@
           origin,
           destination,
           route: `${md} ${start_time} ${origin} → ${end_time} ${destination}`.trim(),
-          note
+          note,
+          _synced: true
         };
         const flights = [...(trip.overview?.flights || [])];
         if (idx >= 0 && idx < flights.length) flights[idx] = entry;
