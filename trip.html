@@ -79,7 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.8</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.9</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -149,10 +149,10 @@
       </div>
 
       <!-- Hero Overview Card (Screenshot Style) -->
-      <section aria-label="旅程總覽" class="ehon-box mb-6 bg-[#FFFCF6] p-4 sm:p-5">
-        <div id="trip-cover-banner" class="mb-4 hidden">
-          <img id="trip-cover-img" src="" alt="旅程封面" class="max-h-56 w-full cursor-pointer rounded-2xl border-2 border-[#3E3A39] object-cover transition hover:brightness-95" title="點擊放大檢視" />
-        </div>
+      <section id="hero-overview-card" aria-label="旅程總覽" class="ehon-box relative mb-5 overflow-hidden bg-[#FFFCF6] p-4 sm:mb-6 sm:p-5">
+        <div id="trip-cover-bg" class="pointer-events-none absolute inset-0 hidden bg-cover bg-center"></div>
+        <div id="trip-cover-scrim" class="pointer-events-none absolute inset-0 hidden" style="background: linear-gradient(90deg, rgba(255,252,246,0.92) 0%, rgba(255,252,246,0.75) 55%, rgba(255,252,246,0.35) 100%);"></div>
+        <div class="relative z-10">
 
         <div class="flex flex-wrap items-center gap-2">
           <span id="trip-dest-badge" class="inline-flex items-center rounded-full border-2 border-[#3E3A39] bg-[#F2A497]/35 px-3 py-0.5 text-xs font-bold text-[#3E3A39]"></span>
@@ -206,6 +206,7 @@
               <button type="submit" class="ehon-btn shrink-0 rounded-xl bg-[#F6D27A] px-3 py-1.5 text-xs font-bold text-[#3E3A39]">＋ 新增</button>
             </form>
           </div>
+        </div>
         </div>
       </section>
 
@@ -1316,14 +1317,16 @@
       document.getElementById('trip-dest-badge').textContent = trip.destination || '未設定目的地';
       document.getElementById('trip-members-badge').textContent = `${membersCount} 位旅伴`;
       updateJapanClock();
-      const coverBanner = document.getElementById('trip-cover-banner');
-      const coverImg = document.getElementById('trip-cover-img');
+      const coverBg = document.getElementById('trip-cover-bg');
+      const coverScrim = document.getElementById('trip-cover-scrim');
       if (ov.cover_image) {
-        coverImg.src = ov.cover_image;
-        coverBanner.classList.remove('hidden');
+        coverBg.style.backgroundImage = `url("${ov.cover_image.replace(/"/g, '\\"')}")`;
+        coverBg.classList.remove('hidden');
+        coverScrim.classList.remove('hidden');
       } else {
-        coverImg.src = '';
-        coverBanner.classList.add('hidden');
+        coverBg.style.backgroundImage = '';
+        coverBg.classList.add('hidden');
+        coverScrim.classList.add('hidden');
       }
       document.getElementById('overview-flights').innerHTML = (ov.flights || []).length
         ? ov.flights.map(f => `
@@ -2848,13 +2851,6 @@
       });
 
       // Lightbox & Map Image Upload
-      document.getElementById('trip-cover-img').addEventListener('click', e => {
-        if (!e.target.src) return;
-        document.getElementById('lightbox-img').src = e.target.src;
-        document.getElementById('lightbox-caption').textContent = getActiveTrip()?.title || '';
-        const lb = document.getElementById('photo-lightbox');
-        lb.classList.remove('hidden'); lb.classList.add('flex');
-      });
       document.getElementById('btn-close-lightbox').addEventListener('click', () => {
         const lb = document.getElementById('photo-lightbox');
         lb.classList.add('hidden'); lb.classList.remove('flex');
