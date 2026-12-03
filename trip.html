@@ -79,7 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.5</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.6</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -244,6 +244,16 @@
 
       <form id="item-form" class="space-y-3.5 text-xs">
         <input id="field-id" type="hidden" />
+        <div id="modal-entry-type-tabs" class="grid grid-cols-2 gap-2 rounded-2xl border-2 border-[#3E3A39]/25 bg-[#FFFCF6] p-1">
+          <button type="button" data-entry-type="regular" class="entry-type-btn flex items-center justify-center gap-1.5 rounded-xl bg-[#F6D27A] px-3 py-1.5 text-xs font-bold text-[#3E3A39] transition">
+            <span data-ehon-icon="景點" data-ehon-cls="w-4 h-4"></span>
+            <span>一般行程</span>
+          </button>
+          <button type="button" data-entry-type="transit" class="entry-type-btn flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-[#3E3A39] transition">
+            <span data-ehon-icon="🚆" data-ehon-cls="w-4 h-4"></span>
+            <span>交通／移動</span>
+          </button>
+        </div>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div>
             <label for="field-day" class="mb-1 block font-bold">第幾天 (Day) *</label>
@@ -263,12 +273,12 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
+        <div id="category-parent-row" class="non-transit-only grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div id="category-wrap">
             <label for="field-category" class="mb-1 block font-bold">分類 *</label>
             <select id="field-category" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none">
               <option value="景點">景點</option>
-              <option value="交通">交通</option>
+              <option value="交通" hidden>交通</option>
               <option value="住宿">住宿</option>
               <option value="美食">美食</option>
               <option value="逛街">逛街</option>
@@ -2066,6 +2076,12 @@
       const cat = document.getElementById('field-category')?.value;
       const isTransit = cat === '交通';
 
+      document.querySelectorAll('#modal-entry-type-tabs .entry-type-btn').forEach(btn => {
+        const active = (btn.dataset.entryType === 'transit') === isTransit;
+        btn.classList.toggle('bg-[#F6D27A]', active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
       document.getElementById('start-time-top-wrap')?.classList.toggle('hidden', isTransit);
       document.getElementById('end-time-top-wrap')?.classList.toggle('hidden', isTransit);
       document.querySelectorAll('#item-form .non-transit-only').forEach(el => {
@@ -2588,6 +2604,19 @@
         populateParentSelect(d, document.getElementById('field-id').value, document.getElementById('field-parent-id').value);
       });
       document.getElementById('btn-apply-json').addEventListener('click', () => applyJsonInput(document.getElementById('field-json-paste').value));
+      document.getElementById('modal-entry-type-tabs').addEventListener('click', e => {
+        const btn = e.target.closest('[data-entry-type]');
+        if (!btn) return;
+        const sel = document.getElementById('field-category');
+        if (!sel) return;
+        if (btn.dataset.entryType === 'transit') {
+          sel.value = '交通';
+        } else if (sel.value === '交通') {
+          sel.value = '景點';
+        }
+        syncTransitBuilderVisibility();
+        autoFillTransitDuration();
+      });
       const autoDetectFlightTz = () => {
         if (document.getElementById('field-category')?.value !== '交通') return;
         if (document.getElementById('field-transit-mode')?.value !== '✈️') return;
