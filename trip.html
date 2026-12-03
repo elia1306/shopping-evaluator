@@ -79,7 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.2</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.3</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -254,11 +254,11 @@
             <input id="field-date" type="date" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
           <div>
-            <label for="field-start-time" class="mb-1 block font-bold">開始時間</label>
+            <label id="label-start-time" for="field-start-time" class="mb-1 block font-bold">開始時間</label>
             <input id="field-start-time" type="text" placeholder="如 09:30" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
           <div>
-            <label for="field-end-time" class="mb-1 block font-bold">結束時間</label>
+            <label id="label-end-time" for="field-end-time" class="mb-1 block font-bold">結束時間</label>
             <input id="field-end-time" type="text" placeholder="如 11:30" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
         </div>
@@ -347,9 +347,17 @@
                 <input id="field-transit-destination" type="text" placeholder="例：成田機場 T2" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
               </div>
               <div>
-                <label for="field-transit-duration" class="mb-1 block font-bold">移動耗時</label>
+                <label for="field-transit-duration" class="mb-1 block font-bold">移動耗時（依起訖自動算）</label>
                 <input id="field-transit-duration" type="text" placeholder="例：3h 10m" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
               </div>
+            </div>
+
+            <div id="transit-tz-wrap" class="hidden flex-wrap items-center gap-2 rounded-xl border border-[#3E3A39]/25 bg-white/80 px-2.5 py-2 text-[11px]">
+              <span class="font-bold text-[#3E3A39]">航班時差：</span>
+              <input id="field-transit-tz" type="hidden" value="0" />
+              <button type="button" data-transit-tz="0" class="transit-tz-btn rounded-lg border border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 font-bold text-[#3E3A39]">無時差 (0h)</button>
+              <button type="button" data-transit-tz="1" class="transit-tz-btn rounded-lg border border-[#3E3A39] bg-white px-2 py-0.5 font-bold text-[#3E3A39]">台→日 (+1h)</button>
+              <button type="button" data-transit-tz="-1" class="transit-tz-btn rounded-lg border border-[#3E3A39] bg-white px-2 py-0.5 font-bold text-[#3E3A39]">日→台 (-1h)</button>
             </div>
 
             <div class="rounded-xl border border-[#3E3A39]/25 bg-white/80 p-2.5">
@@ -1388,9 +1396,10 @@
     function renderTransitCard(item, subCount = 0) {
       const tMeta = parseTransitMeta(item.transit_info);
       const modeMeta = getTransitModeMeta(tMeta.mode);
+      const isFlight = modeMeta.icon === '✈️';
       const timeStr = item.start_time
-        ? (item.end_time ? `${item.start_time} → ${item.end_time}` : item.start_time)
-        : '彈性時間';
+        ? (item.end_time ? `${item.start_time} → ${isFlight ? '' : '預計 '}${item.end_time}` : item.start_time)
+        : (item.end_time ? `預計抵達 ${item.end_time}` : '彈性時間');
       const hasMapTarget = Boolean(item.google_maps_url || item.location_name || item.address);
       const mapsUrl = buildMapsUrl(item);
       const isCardOpen = expandedCardIds.has(item.id);
@@ -1916,6 +1925,54 @@
       return keepEmpty ? mapped : mapped.filter(s => s.time || s.label || s.duration);
     }
 
+    function computeDurationText(startStr, endStr, tzOffsetHours = 0) {
+      const parseHm = (s) => {
+        const m = String(s || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return null;
+        const hh = Number(m[1]), mm = Number(m[2]);
+        if (hh > 23 || mm > 59) return null;
+        return hh * 60 + mm;
+      };
+      const sMin = parseHm(startStr);
+      const eMin = parseHm(endStr);
+      if (sMin === null || eMin === null) return '';
+      let diff = eMin - sMin - (Number(tzOffsetHours) || 0) * 60;
+      while (diff < 0) diff += 1440;
+      if (diff === 0) return '';
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      if (h > 0 && m > 0) return `${h}h ${m}m`;
+      if (h > 0) return `${h}h`;
+      return `${m}m`;
+    }
+
+    let transitDurationManual = false;
+
+    function setModalTransitTz(tz = 0) {
+      const val = String(Number(tz) || 0);
+      const input = document.getElementById('field-transit-tz');
+      if (input) input.value = val;
+      document.querySelectorAll('#transit-tz-wrap .transit-tz-btn').forEach(btn => {
+        const active = btn.dataset.transitTz === val;
+        btn.classList.toggle('bg-[#F6D27A]', active);
+        btn.classList.toggle('bg-white', !active);
+      });
+    }
+
+    function autoFillTransitDuration(force = false) {
+      if (document.getElementById('field-category')?.value !== '交通') return;
+      if (transitDurationManual && !force) return;
+      const startVal = document.getElementById('field-start-time')?.value.trim();
+      const endVal = document.getElementById('field-end-time')?.value.trim();
+      const isFlight = document.getElementById('field-transit-mode')?.value === '✈️';
+      const tz = isFlight ? Number(document.getElementById('field-transit-tz')?.value || 0) : 0;
+      const calc = computeDurationText(startVal, endVal, tz);
+      if (calc) {
+        const durEl = document.getElementById('field-transit-duration');
+        if (durEl) durEl.value = calc;
+      }
+    }
+
     function setModalTransitMode(mode = '🚆') {
       const m = String(mode || '🚆').trim() || '🚆';
       const input = document.getElementById('field-transit-mode');
@@ -1925,11 +1982,22 @@
         btn.classList.toggle('bg-[#F6D27A]', active);
         btn.classList.toggle('bg-white', !active);
       });
+      const tzWrap = document.getElementById('transit-tz-wrap');
+      if (tzWrap) {
+        const isFlight = m === '✈️';
+        tzWrap.classList.toggle('hidden', !isFlight);
+        tzWrap.classList.toggle('flex', isFlight);
+      }
     }
 
     function syncTransitBuilderVisibility(forceOpen = false) {
       const section = document.getElementById('transit-builder-section');
       const cat = document.getElementById('field-category')?.value;
+      const isTransit = cat === '交通';
+      const lblStart = document.getElementById('label-start-time');
+      const lblEnd = document.getElementById('label-end-time');
+      if (lblStart) lblStart.textContent = isTransit ? '出發時間' : '開始時間';
+      if (lblEnd) lblEnd.textContent = isTransit ? '預計抵達' : '結束時間';
       if (!section) return;
       const hasContent = Boolean(
         document.getElementById('field-transit-origin')?.value.trim() ||
@@ -1937,7 +2005,7 @@
         document.getElementById('field-transit-duration')?.value.trim() ||
         collectModalTransitSteps().length
       );
-      if (forceOpen || cat === '交通' || hasContent) {
+      if (forceOpen || isTransit || hasContent) {
         section.open = true;
       } else {
         section.open = false;
@@ -1951,6 +2019,8 @@
       form.reset();
       document.getElementById('field-id').value = '';
       document.getElementById('field-json-paste').value = '';
+      transitDurationManual = false;
+      setModalTransitTz(0);
       setModalTransitMode('🚆');
       document.getElementById('field-transit-origin').value = '';
       document.getElementById('field-transit-destination').value = '';
@@ -1978,6 +2048,7 @@
         document.getElementById('field-transit-origin').value = tMeta.origin || '';
         document.getElementById('field-transit-destination').value = tMeta.destination || '';
         document.getElementById('field-transit-duration').value = tMeta.duration || '';
+        transitDurationManual = Boolean(tMeta.duration);
         renderModalTransitSteps(tMeta.steps || []);
         document.getElementById('field-reservation-code').value = item.reservation_code || '';
         document.getElementById('field-cost-note').value = item.cost_note || '';
@@ -2431,8 +2502,23 @@
         const btn = e.target.closest('[data-transit-mode]');
         if (!btn) return;
         setModalTransitMode(btn.dataset.transitMode);
+        autoFillTransitDuration();
       });
-      document.getElementById('field-category').addEventListener('change', () => syncTransitBuilderVisibility());
+      document.getElementById('transit-tz-wrap').addEventListener('click', e => {
+        const btn = e.target.closest('[data-transit-tz]');
+        if (!btn) return;
+        setModalTransitTz(btn.dataset.transitTz);
+        autoFillTransitDuration(true);
+      });
+      document.getElementById('field-start-time').addEventListener('input', () => autoFillTransitDuration(true));
+      document.getElementById('field-end-time').addEventListener('input', () => autoFillTransitDuration(true));
+      document.getElementById('field-transit-duration').addEventListener('input', () => {
+        transitDurationManual = Boolean(document.getElementById('field-transit-duration')?.value.trim());
+      });
+      document.getElementById('field-category').addEventListener('change', () => {
+        syncTransitBuilderVisibility();
+        autoFillTransitDuration();
+      });
       document.getElementById('btn-add-transit-step').addEventListener('click', () => {
         const steps = collectModalTransitSteps(true);
         steps.push({ time: '', label: '', duration: '' });
