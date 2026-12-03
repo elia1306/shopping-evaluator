@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.26</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.27</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1108,7 +1108,8 @@
       return {
         ...picked,
         svg: getEhonSvg(picked.icon, 'w-3.5 h-3.5'),
-        railSvg: getEhonSvg(picked.icon, 'w-5 h-5')
+        badgeSvg: getEhonSvg(picked.icon, 'w-5 h-5'),
+        railSvg: getEhonSvg(picked.icon, 'w-7 h-7')
       };
     }
 
@@ -1773,7 +1774,7 @@
           <div class="flex items-start justify-between gap-2">
             <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 cursor-pointer" data-action="toggle-card" data-id="${escapeHtml(item.id)}">
               ${item.is_optional ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F2A497] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">備選</span>' : ''}
-              <span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${modeMeta.badgeBg} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${modeMeta.svg}<span>${escapeHtml(modeMeta.label)}</span></span>
+              <span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${modeMeta.badgeBg} px-2.5 py-0.5 text-xs font-bold text-[#3E3A39]">${modeMeta.badgeSvg}<span>${escapeHtml(modeMeta.label)}</span></span>
               <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3E3A39]/80">${getEhonSvg('clock', 'w-3.5 h-3.5')} ${escapeHtml(timeStr)}</span>
               ${tMeta.duration ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('timer', 'w-3.5 h-3.5')} ${escapeHtml(tMeta.duration)}</span>` : ''}
               ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">${getEhonSvg('ticket', 'w-3.5 h-3.5')} ${escapeHtml(item.reservation_code)}</button>` : ''}
@@ -1880,8 +1881,8 @@
         : (isSub
           ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#B9DAA5] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">↳ 子行程</span>'
           : (isStay
-            ? `<span class="inline-flex items-center justify-center rounded-xl border-2 border-[#3E3A39] bg-[#D8B4E2] px-2 py-0.5 text-[#3E3A39]" title="住宿點">${getEhonSvg('stay', 'w-3.5 h-3.5')}</span>`
-            : `<span class="inline-flex items-center justify-center rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[#3E3A39]" title="主行程">${getEhonSvg('star', 'w-3.5 h-3.5')}</span>`));
+            ? `<span class="inline-flex items-center justify-center rounded-xl border-2 border-[#3E3A39] bg-[#D8B4E2] px-2.5 py-0.5 text-[#3E3A39]" title="住宿點">${getEhonSvg('stay', 'w-5 h-5')}</span>`
+            : `<span class="inline-flex items-center justify-center rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2.5 py-0.5 text-[#3E3A39]" title="主行程">${getEhonSvg('star', 'w-5 h-5')}</span>`));
 
       const hasDetails = Boolean(item.transit_info || item.notes || item.image_url || item.image || !isShareMode);
 
@@ -1889,7 +1890,7 @@
         ? ''
         : (foodMeta.isFood
           ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${foodMeta.badgeBg} px-2.5 py-0.5 text-xs font-bold text-[#3E3A39]" title="${escapeHtml(foodMeta.label)}">${getEhonSvg(foodMeta.iconKey, 'w-5 h-5')} ${escapeHtml(foodMeta.label)}</span>`
-          : `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${catColor} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg(item.category || '景點', 'w-3.5 h-3.5')} ${escapeHtml(item.category || '景點')}</span>`);
+          : `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${catColor} px-2.5 py-0.5 text-xs font-bold text-[#3E3A39]">${getEhonSvg(item.category || '景點', 'w-5 h-5')} ${escapeHtml(item.category || '景點')}</span>`);
 
       const showLocLine = isStay
         ? Boolean((item.location_name && item.location_name !== item.title) || item.address)
@@ -2070,7 +2071,7 @@
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
                       <div class="w-0.5 flex-1 border-l-2 border-dashed border-[#4E8CA8]/65"></div>
-                      <span class="my-0.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#3E3A39] ${modeMeta.badgeBg}">${modeMeta.railSvg}</span>
+                      <span class="my-0.5 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#3E3A39] ${modeMeta.badgeBg}">${modeMeta.railSvg}</span>
                       <div class="w-0.5 flex-1 border-l-2 border-dashed border-[#4E8CA8]/65"></div>
                     </div>
                     ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
@@ -2079,7 +2080,7 @@
                   <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
                     <span>今晚</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
-                      <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#D8B4E2]">${getEhonSvg('stay', 'w-5 h-5')}</span>
+                      <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#D8B4E2]">${getEhonSvg('stay', 'w-7 h-7')}</span>
                       <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : 'bg-[#D8B4E2]'}"></div>
                     </div>
                   </div>
