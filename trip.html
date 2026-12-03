@@ -53,8 +53,8 @@
     .ehon-box-food {
       border: 3px solid #3E3A39 !important;
       border-radius: 24px !important;
-      box-shadow: 0 4px 0 #F2A497;
-      background-color: #FFF4F1 !important;
+      box-shadow: 0 4px 0 #F6D27A;
+      background-color: #FFF9E2 !important;
     }
     .ehon-btn {
       border: 2.5px solid #3E3A39 !important;
@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.14</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.15</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1676,13 +1676,19 @@
 
       const hasDetails = Boolean(item.transit_info || item.notes || item.image_url || item.image || !isShareMode);
 
+      const catBadgeHtml = isStay
+        ? ''
+        : (item.category === '美食'
+          ? `<span class="inline-flex items-center justify-center rounded-xl border-2 border-[#3E3A39] ${catColor} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="美食">${getEhonSvg('美食', 'w-3.5 h-3.5')}</span>`
+          : `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${catColor} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg(item.category || '景點', 'w-3.5 h-3.5')} ${escapeHtml(item.category || '景點')}</span>`);
+
       return `
         <article class="${cardClass} ${isSub ? 'p-3' : 'p-3.5 sm:p-4'} transition ${item.is_done ? 'opacity-65' : ''}">
           <!-- Top Badges + Map/Expand Buttons Row -->
           <div class="flex items-start justify-between gap-2">
             <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 cursor-pointer" data-action="toggle-card" data-id="${escapeHtml(item.id)}">
               ${planBadge}
-              <span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${catColor} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg(item.category || '景點', 'w-3.5 h-3.5')} ${escapeHtml(item.category || '景點')}</span>
+              ${catBadgeHtml}
               ${isStay ? '' : `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3E3A39]/75">${getEhonSvg('clock', 'w-3.5 h-3.5')} ${escapeHtml(timeStr)}</span>`}
               ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">${getEhonSvg('ticket', 'w-3.5 h-3.5')} ${escapeHtml(item.reservation_code)}</button>` : ''}
               ${item.cost_note ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('yen', 'w-3.5 h-3.5')} ${escapeHtml(item.cost_note)}</span>` : ''}
@@ -1860,8 +1866,8 @@
                   <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
-                      <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#F2A497]">${getEhonSvg('美食', 'w-4 h-4')}</span>
-                      <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : 'bg-[#F2A497]/85'}"></div>
+                      <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#F6D27A]">${getEhonSvg('美食', 'w-4 h-4')}</span>
+                      <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : 'bg-[#F6D27A]/90'}"></div>
                     </div>
                     ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
                   </div>
