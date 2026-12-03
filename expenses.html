@@ -229,8 +229,8 @@
       <section class="ehon-box bg-[#FFFCF6] p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-[#3E3A39]">📋 2026 富士山預算與現金準備總覽表</h2>
-            <p class="text-xs text-[#3E3A39]/75">匯入自您的 Google Sheets 預算表，台幣金額依上方即時／套用匯率自動換算</p>
+            <h2 id="budget-view-title" class="text-lg font-bold text-[#3E3A39]">📋 預算與現金準備總覽表</h2>
+            <p class="text-xs text-[#3E3A39]/75">依目前所選旅程各自管理，台幣金額依上方即時／套用匯率自動換算</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="budget-rate-badge" class="rounded-full border-2 border-[#3E3A39] bg-[#A8D3E6]/60 px-3 py-1 text-xs font-bold"></span>
@@ -731,6 +731,29 @@
     function getTripRate(trip) {
       const r = Number(trip?.overview?.jpy_rate);
       return r > 0 ? r : DEFAULT_JPY_RATE;
+    }
+
+    function getTripBudget(trip) {
+      if (trip?.overview?.budget) return trip.overview.budget;
+      if (trip?.id === 'default-fuji-2026') return DEFAULT_BUDGET;
+      const members = Array.isArray(trip?.overview?.members) ? trip.overview.members : [];
+      return {
+        daily_dining_jpy: 0,
+        daily_transport_jpy: 0,
+        per_person: members.map(name => ({
+          name,
+          hotel: 0,
+          shared: 0,
+          yakiniku: 0,
+          daily: 0,
+          cash_prep: 0,
+          total_jpy: 0
+        })),
+        hotels: [],
+        shared_items: [],
+        daily_dining: [],
+        daily_transport: []
+      };
     }
 
     function toTwd(exp) {
@@ -1241,8 +1264,9 @@
       const trip = getActiveTrip();
       if (!trip) return;
       const rate = getTripRate(trip);
-      const budget = trip.overview?.budget || DEFAULT_BUDGET;
+      const budget = getTripBudget(trip);
       const rows = budget.per_person || [];
+      document.getElementById('budget-view-title').textContent = `📋 ${trip.title || '旅遊'} 預算與現金準備總覽表`;
       document.getElementById('budget-rate-badge').textContent = `換算匯率：1 JPY = ${rate} TWD`;
 
       const sumJpy = rows.reduce((s, r) => s + (r.total_jpy || 0), 0);
@@ -1267,8 +1291,8 @@
         </div>
         <div class="rounded-2xl border-2 border-[#3E3A39] bg-[#F2A497]/30 p-3">
           <div class="text-[11px] font-bold text-[#3E3A39]/80">每人自理餐飲＋交通</div>
-          <div class="mt-0.5 text-lg font-bold">¥${((budget.daily_dining_jpy || 20000) + (budget.daily_transport_jpy || 6189)).toLocaleString()}</div>
-          <div class="text-[11px] font-bold text-[#3E3A39]/70">餐 ¥${(budget.daily_dining_jpy || 20000).toLocaleString()} ＋ 交 ¥${(budget.daily_transport_jpy || 6189).toLocaleString()}</div>
+          <div class="mt-0.5 text-lg font-bold">¥${((budget.daily_dining_jpy ?? 0) + (budget.daily_transport_jpy ?? 0)).toLocaleString()}</div>
+          <div class="text-[11px] font-bold text-[#3E3A39]/70">餐 ¥${(budget.daily_dining_jpy ?? 0).toLocaleString()} ＋ 交 ¥${(budget.daily_transport_jpy ?? 0).toLocaleString()}</div>
         </div>
       `;
 
@@ -1290,10 +1314,10 @@
         <strong>💡 現金準備說明：</strong>「應準備現金」＝ 共用項目現金 ＋ 每日自理餐飲與交通預估（餐飲 ¥${Number(diningSum).toLocaleString()} ＋ 交通 ¥${Number(transSum).toLocaleString()} ＝ ¥${Number(diningSum + transSum).toLocaleString()}）。
       `;
 
-      const hotels = budget.hotels || DEFAULT_BUDGET.hotels;
-      const sharedItems = budget.shared_items || DEFAULT_BUDGET.shared_items;
-      const diningRows = budget.daily_dining || DEFAULT_BUDGET.daily_dining;
-      const transRows = budget.daily_transport || DEFAULT_BUDGET.daily_transport;
+      const hotels = budget.hotels || [];
+      const sharedItems = budget.shared_items || [];
+      const diningRows = budget.daily_dining || [];
+      const transRows = budget.daily_transport || [];
 
       document.getElementById('budget-details-tables').innerHTML = `
         <div class="space-y-2">
@@ -1879,14 +1903,14 @@
       function openBudgetModal() {
         const trip = getActiveTrip();
         if (!trip) return;
-        const b = trip.overview?.budget || DEFAULT_BUDGET;
+        const b = getTripBudget(trip);
         document.getElementById('budget-edit-person-body').innerHTML = (b.per_person || []).map(budgetPersonRowHtml).join('');
-        document.getElementById('budget-edit-dining-jpy').value = b.daily_dining_jpy ?? 20000;
-        document.getElementById('budget-edit-transport-jpy').value = b.daily_transport_jpy ?? 6189;
-        document.getElementById('budget-edit-hotels-list').innerHTML = (b.hotels || DEFAULT_BUDGET.hotels).map(budgetHotelRowHtml).join('');
-        document.getElementById('budget-edit-shared-list').innerHTML = (b.shared_items || DEFAULT_BUDGET.shared_items).map(budgetSharedRowHtml).join('');
-        document.getElementById('budget-edit-dining-list').innerHTML = (b.daily_dining || DEFAULT_BUDGET.daily_dining).map(budgetDiningRowHtml).join('');
-        document.getElementById('budget-edit-transport-list').innerHTML = (b.daily_transport || DEFAULT_BUDGET.daily_transport).map(budgetTransportRowHtml).join('');
+        document.getElementById('budget-edit-dining-jpy').value = b.daily_dining_jpy ?? 0;
+        document.getElementById('budget-edit-transport-jpy').value = b.daily_transport_jpy ?? 0;
+        document.getElementById('budget-edit-hotels-list').innerHTML = (b.hotels || []).map(budgetHotelRowHtml).join('');
+        document.getElementById('budget-edit-shared-list').innerHTML = (b.shared_items || []).map(budgetSharedRowHtml).join('');
+        document.getElementById('budget-edit-dining-list').innerHTML = (b.daily_dining || []).map(budgetDiningRowHtml).join('');
+        document.getElementById('budget-edit-transport-list').innerHTML = (b.daily_transport || []).map(budgetTransportRowHtml).join('');
         const m = document.getElementById('budget-modal');
         m.classList.remove('hidden'); m.classList.add('flex');
       }
