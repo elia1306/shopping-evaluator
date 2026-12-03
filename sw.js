@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ehon-travel-v28';
+const CACHE_NAME = 'ehon-travel-v29';
 
 const CORE_ASSETS = [
   './',

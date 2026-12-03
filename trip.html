@@ -85,17 +85,17 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.19</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.20</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button id="btn-toggle-view-mode" type="button" title="切換檢視/編輯模式" aria-label="切換檢視/編輯模式" class="ehon-btn hidden h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#FFFCF6] px-2.5 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40 sm:h-auto sm:px-3 sm:py-2 sm:text-sm">
               <span id="btn-view-mode-icon" data-ehon-icon="eye" data-ehon-cls="w-4 h-4"></span>
-              <span id="btn-view-mode-label" class="hidden sm:inline">切換檢視模式</span>
+              <span id="btn-view-mode-label">Mode</span>
             </button>
             <button id="btn-cloud-sync" type="button" title="雲端同步" aria-label="雲端同步" class="ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#A8D3E6] px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm">
               <span data-ehon-icon="cloud" data-ehon-cls="w-4 h-4"></span>
-              <span id="btn-cloud-label" class="hidden sm:inline">雲端同步（本機）</span>
+              <span id="btn-cloud-label">同步</span>
             </button>
             <button id="btn-new-trip" type="button" title="建立新旅程" aria-label="建立新旅程" class="ehon-btn inline-flex h-9 items-center justify-center gap-1 rounded-2xl bg-[#F6D27A] px-2.5 text-sm font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3.5 sm:py-2 sm:text-sm">
               <span aria-hidden="true">＋</span>
@@ -189,7 +189,15 @@
                   <input id="flight-label-input" type="text" required placeholder="標籤（如：去程）" class="rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
                   <input id="flight-airline-input" type="text" required placeholder="航班（如：JX802）" class="rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
                 </div>
-                <input id="flight-route-input" type="text" required placeholder="航線與時間（如：11/22 10:10 TPE → 14:20 NRT）" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                <div class="grid grid-cols-3 gap-2">
+                  <input id="flight-date-input" type="text" inputmode="numeric" maxlength="10" required placeholder="日期 YYYYMMDD" class="rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                  <input id="flight-start-input" type="text" required placeholder="起飛 10:10" class="rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                  <input id="flight-end-input" type="text" required placeholder="抵達 14:20" class="rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="flight-origin-input" type="text" required placeholder="出發地（如：桃園 T1）" class="rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                  <input id="flight-dest-input" type="text" required placeholder="目的地（如：成田 T2）" class="rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                </div>
                 <input id="flight-note-input" type="text" placeholder="備註（選填，如：含行李 23kg）" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
                 <div class="flex justify-end gap-2">
                   <button id="btn-cancel-flight" type="button" class="ehon-btn rounded-xl bg-[#FFFCF6] px-3 py-1 text-xs font-bold">取消</button>
@@ -199,7 +207,7 @@
             </div>
             <div class="rounded-2xl border-2 border-[#3E3A39] bg-[#F6D27A]/25 p-4">
               <div class="mb-2.5 flex items-center justify-between gap-2">
-                <h3 class="flex items-center gap-1.5 text-sm font-bold text-[#3E3A39]"><span data-ehon-icon="stay" data-ehon-cls="w-4 h-4"></span> 住宿資訊（含 Google Maps）</h3>
+                <h3 class="flex items-center gap-1.5 text-sm font-bold text-[#3E3A39]"><span data-ehon-icon="stay" data-ehon-cls="w-4 h-4"></span> 住宿資訊</h3>
                 <div class="flex items-center gap-1.5">
                   <button id="btn-sort-hotels" type="button" title="依入住日期排序" aria-label="依入住日期排序" class="ehon-btn inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#A8D3E6]/40"><span data-ehon-icon="refresh" data-ehon-cls="w-4 h-4"></span></button>
                   <button id="btn-add-hotel" type="button" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">＋ 新增住宿</button>
@@ -241,7 +249,7 @@
           <div class="rounded-2xl border-2 border-[#3E3A39] bg-[#F2A497]/20 p-4">
             <div class="mb-2 flex items-center justify-between gap-2">
               <h3 class="flex items-center gap-1.5 text-sm font-bold text-[#3E3A39]"><span data-ehon-icon="📌" data-ehon-cls="w-4 h-4"></span> 重要提醒・退稅・穿著建議</h3>
-              <button id="btn-edit-tips" type="button" class="ehon-btn inline-flex items-center gap-1 rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40"><span data-ehon-icon="pencil" data-ehon-cls="w-3 h-3"></span> 編輯</button>
+              <button id="btn-edit-tips" type="button" title="編輯提醒" aria-label="編輯提醒" class="ehon-btn inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#F6D27A]/40"><span data-ehon-icon="edit_item" data-ehon-cls="w-4 h-4"></span></button>
             </div>
             <div id="overview-tips" class="space-y-2.5 text-xs leading-relaxed text-[#3E3A39]"></div>
             <div id="tips-editor" class="mt-2 hidden space-y-2">
@@ -269,14 +277,8 @@
       </section>
 
       <!-- Day Selector -->
-      <section aria-label="天數切換" class="ehon-box mb-5 flex flex-col gap-2.5 bg-[#FFFCF6] p-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-4">
+      <section aria-label="天數切換" class="ehon-box mb-5 bg-[#FFFCF6] p-3 sm:mb-6 sm:p-4">
         <div class="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0" id="day-tabs"></div>
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#3E3A39] bg-[#FFFCF6] px-2.5 py-1.5 text-xs font-bold">
-            <input id="toggle-hide-optional" type="checkbox" class="accent-[#3E3A39]" />
-            <span>隱藏備選</span>
-          </label>
-        </div>
       </section>
 
       <!-- Timeline Content -->
@@ -741,6 +743,10 @@
           return wrap(`<path d="M4.5 7.5l6.5-2.5 6 2.5 6.5-2.5v15l-6.5 2.5-6-2.5-6.5 2.5v-15z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M11 5v15M17 7.5v15" stroke="#3E3A39" stroke-width="1.8"/>`);
         case 'refresh':
           return wrap(`<path d="M21 11.5A7.5 7.5 0 007.5 9.2M7 16.5A7.5 7.5 0 0020.5 18.8" stroke="#3E3A39" stroke-width="2.4" stroke-linecap="round"/><path d="M21.5 7v4.8H16.7" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 21v-4.8h4.8" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`);
+        case 'edit_item':
+          return wrap(`<path d="M5 7a2.5 2.5 0 012.5-2.5h9L20 8v12.5a2.5 2.5 0 01-2.5 2.5h-10A2.5 2.5 0 015 20.5V7z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 16.5l7.5-7.5 2 2-7.5 7.5-2.5.5.5-2.5z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="1.8" stroke-linejoin="round"/>`);
+        case 'trash':
+          return wrap(`<path d="M6.5 8.5h15M10.5 8.5V6a1.5 1.5 0 011.5-1.5h4a1.5 1.5 0 011.5 1.5v2.5" stroke="#3E3A39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8.5l1.2 13a2 2 0 002 1.8h5.6a2 2 0 002-1.8l1.2-13H8z" fill="#F2A497" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M12 12.5v6.5M16 12.5v6.5" stroke="#3E3A39" stroke-width="1.8" stroke-linecap="round"/>`);
         default:
           return wrap(`<circle cx="14" cy="14" r="7" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2"/>`);
       }
@@ -1065,7 +1071,6 @@
       }
       activeTripId = tripId;
       filters = { day: 'all', hideDone: false, hideOptional: false };
-      document.getElementById('toggle-hide-optional').checked = false;
       if (pushHistory) {
         const url = new URL(window.location.href);
         url.searchParams.set('trip', tripId);
@@ -1099,11 +1104,11 @@
           btn.title = customText;
           btn.className = 'ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#F6D27A] px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm';
         } else if (currentUser) {
-          if (label) label.textContent = '雲端已連線';
+          if (label) label.textContent = '已同步';
           btn.title = '雲端已連線';
           btn.className = 'ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#B9DAA5] px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm';
         } else {
-          if (label) label.textContent = '雲端同步（本機）';
+          if (label) label.textContent = '同步';
           btn.title = '雲端同步（本機）';
           btn.className = 'ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#A8D3E6] px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm';
         }
@@ -1317,8 +1322,8 @@
                 </span>
                 ${isReadOnlyUI() ? '' : `
                 <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
-                  <button type="button" data-trip-action="edit" data-trip-id="${escapeHtml(trip.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-[11px] font-bold hover:bg-[#F6D27A]/40">編輯</button>
-                  <button type="button" data-trip-action="delete" data-trip-id="${escapeHtml(trip.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-[11px] font-bold hover:bg-[#F2A497]/50">刪除</button>
+                  <button type="button" data-trip-action="edit" data-trip-id="${escapeHtml(trip.id)}" title="編輯旅程" aria-label="編輯旅程" class="ehon-btn inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFCF6] hover:bg-[#F6D27A]/40">${getEhonSvg('edit_item', 'w-4 h-4')}</button>
+                  <button type="button" data-trip-action="delete" data-trip-id="${escapeHtml(trip.id)}" title="刪除旅程" aria-label="刪除旅程" class="ehon-btn inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFCF6] hover:bg-[#F2A497]/50">${getEhonSvg('trash', 'w-4 h-4')}</button>
                 </div>
                 `}
               </div>
@@ -1400,8 +1405,8 @@
               <div class="font-bold text-[#3E3A39]">${escapeHtml(f.label)}｜${escapeHtml(f.airline)}</div>
               ${isReadOnlyUI() ? '' : `
                 <div class="flex shrink-0 items-center gap-1">
-                  <button type="button" data-flight-action="edit" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F6D27A]/40">編輯</button>
-                  <button type="button" data-flight-action="delete" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F2A497]/50">刪除</button>
+                  <button type="button" data-flight-action="edit" data-idx="${idx}" title="編輯航班" aria-label="編輯航班" class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F6D27A]/40">${getEhonSvg('edit_item', 'w-4 h-4')}</button>
+                  <button type="button" data-flight-action="delete" data-idx="${idx}" title="刪除航班" aria-label="刪除航班" class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F2A497]/50">${getEhonSvg('trash', 'w-4 h-4')}</button>
                 </div>
               `}
             </div>
@@ -1421,10 +1426,9 @@
                 ${h.has_breakfast ? '<span class="rounded-lg border border-[#3E3A39]/40 bg-[#F6D27A]/65 px-1.5 py-0.5 text-[10px]">含隔天早餐</span>' : ''}
               </div>
               <div class="flex shrink-0 items-center gap-1">
-                <a href="${buildMapsUrl({ name: h.name, address: h.address })}" target="_blank" rel="noopener noreferrer" class="ehon-btn inline-flex items-center gap-1 rounded-xl bg-[#B9DAA5] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39]">${getEhonSvg('pin', 'w-3.5 h-3.5')} Google Maps</a>
                 ${isReadOnlyUI() ? '' : `
-                  <button type="button" data-hotel-action="edit" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F6D27A]/40">編輯</button>
-                  <button type="button" data-hotel-action="delete" data-idx="${idx}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F2A497]/50">刪除</button>
+                  <button type="button" data-hotel-action="edit" data-idx="${idx}" title="編輯住宿" aria-label="編輯住宿" class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F6D27A]/40">${getEhonSvg('edit_item', 'w-4 h-4')}</button>
+                  <button type="button" data-hotel-action="delete" data-idx="${idx}" title="刪除住宿" aria-label="刪除住宿" class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F2A497]/50">${getEhonSvg('trash', 'w-4 h-4')}</button>
                 `}
               </div>
             </div>
@@ -1500,8 +1504,8 @@
           </label>
           ${(isReadOnlyUI() || item.required) ? '' : `
             <div class="flex shrink-0 items-center gap-1">
-              <button type="button" data-checklist-action="edit" data-cid="${escapeHtml(item.id)}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F6D27A]/40">編輯</button>
-              <button type="button" data-checklist-action="delete" data-cid="${escapeHtml(item.id)}" class="rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] px-2 py-0.5 text-[11px] font-bold hover:bg-[#F2A497]/50">刪除</button>
+              <button type="button" data-checklist-action="edit" data-cid="${escapeHtml(item.id)}" title="編輯" aria-label="編輯" class="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F6D27A]/40">${getEhonSvg('edit_item', 'w-3.5 h-3.5')}</button>
+              <button type="button" data-checklist-action="delete" data-cid="${escapeHtml(item.id)}" title="刪除" aria-label="刪除" class="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F2A497]/50">${getEhonSvg('trash', 'w-3.5 h-3.5')}</button>
             </div>
           `}
         </div>
@@ -1643,8 +1647,8 @@
 
             ${isReadOnlyUI() ? '' : `
               <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1">
-                <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">編輯</button>
-                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F2A497]/50">刪除</button>
+                <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" title="編輯" aria-label="編輯" class="ehon-btn inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFFCF6] hover:bg-[#F6D27A]/40">${getEhonSvg('edit_item', 'w-4 h-4')}</button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" title="刪除" aria-label="刪除" class="ehon-btn inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFFCF6] hover:bg-[#F2A497]/50">${getEhonSvg('trash', 'w-4 h-4')}</button>
               </div>
             `}
           </div>
@@ -1756,8 +1760,8 @@
             ${isReadOnlyUI() ? '' : `
               <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1">
                 ${!isSub ? `<button type="button" data-action="add-sub" data-id="${escapeHtml(item.id)}" data-day="${item.day_number || 1}" class="ehon-btn rounded-xl bg-[#A8D3E6]/70 px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:brightness-95">＋ 子行程</button>` : ''}
-                <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">編輯</button>
-                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F2A497]/50">刪除</button>
+                <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" title="編輯" aria-label="編輯" class="ehon-btn inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFFCF6] hover:bg-[#F6D27A]/40">${getEhonSvg('edit_item', 'w-4 h-4')}</button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" title="刪除" aria-label="刪除" class="ehon-btn inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFFCF6] hover:bg-[#F2A497]/50">${getEhonSvg('trash', 'w-4 h-4')}</button>
               </div>
             `}
           </div>
@@ -1980,7 +1984,7 @@
         const toggleIcon = document.getElementById('btn-view-mode-icon');
         const toggleLabel = document.getElementById('btn-view-mode-label');
         if (toggleIcon) toggleIcon.innerHTML = isViewMode ? getEhonSvg('pencil', 'w-4 h-4') : getEhonSvg('eye', 'w-4 h-4');
-        if (toggleLabel) toggleLabel.textContent = isViewMode ? '切換編輯模式' : '切換檢視模式';
+        if (toggleLabel) toggleLabel.textContent = 'Mode';
         btnToggleViewMode.title = isViewMode ? '切換編輯模式' : '切換檢視模式';
         btnToggleViewMode.className = `ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl ${isViewMode ? 'bg-[#F6D27A]' : 'bg-[#FFFCF6]'} px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm`;
       }
@@ -2523,7 +2527,84 @@
       });
 
       // Editable Tips
-      // Overview Flights CRUD
+      // Overview Flights CRUD & Timeline Auto-Sync
+      const syncFlightToTimeline = async (trip, f) => {
+        if (!trip || !f?.flight_date) return 0;
+        const parseUtcMs = (iso) => {
+          const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : NaN;
+        };
+        const fMs = parseUtcMs(f.flight_date);
+        if (Number.isNaN(fMs)) return 0;
+        const tripStartMs = trip.start_date ? parseUtcMs(trip.start_date) : NaN;
+        const dayNum = !Number.isNaN(tripStartMs) ? Math.max(1, Math.round((fMs - tripStartMs) / 86400000) + 1) : 1;
+
+        const cMeta = getTripCountryMeta(trip);
+        const twRe = /台灣|桃園|台北|松山|高雄|台中|小港|TPE|TSA|KHH|RMQ/i;
+        let tz = 0;
+        if (cMeta.tz) {
+          if (twRe.test(f.origin || '') && !twRe.test(f.destination || '')) tz = cMeta.tz;
+          else if (twRe.test(f.destination || '') && !twRe.test(f.origin || '')) tz = -cMeta.tz;
+        }
+        const duration = computeDurationText(f.start_time, f.end_time, tz);
+        const title = `${f.label ? f.label + '：' : ''}${f.airline || '航班'}`;
+        const transitInfo = serializeTransitMeta({
+          mode: '✈️',
+          origin: f.origin || '',
+          destination: f.destination || '',
+          duration,
+          summary: '',
+          steps: []
+        });
+
+        const existingItem = state.items.find(x =>
+          x.trip_id === trip.id &&
+          Number(x.day_number) === Number(dayNum) &&
+          x.category === '交通' &&
+          (x.reservation_code === f.airline || x.title === title)
+        );
+        if (existingItem) {
+          existingItem.item_date = f.flight_date;
+          existingItem.start_time = f.start_time || '';
+          existingItem.end_time = f.end_time || '';
+          existingItem.title = title;
+          existingItem.transit_info = transitInfo;
+          existingItem.reservation_code = f.airline || '';
+          existingItem.notes = f.note || '';
+          if (currentUser) await saveItemToCloud(existingItem);
+          saveLocalData();
+          return 1;
+        }
+        const item = {
+          id: crypto.randomUUID(),
+          trip_id: trip.id,
+          parent_id: null,
+          day_number: dayNum,
+          item_date: f.flight_date,
+          start_time: f.start_time || '',
+          end_time: f.end_time || '',
+          sort_order: 10,
+          category: '交通',
+          title,
+          location_name: '',
+          address: '',
+          google_maps_url: '',
+          transit_info: transitInfo,
+          reservation_code: f.airline || '',
+          cost_note: '',
+          notes: f.note || '',
+          image: '',
+          image_path: null,
+          image_url: null,
+          is_optional: false,
+          is_done: false
+        };
+        const saved = currentUser ? await saveItemToCloud(item) : item;
+        state.items.push(saved);
+        saveLocalData();
+        return 1;
+      };
+
       const openFlightEditor = (idx = -1) => {
         const trip = getActiveTrip();
         if (!trip) return;
@@ -2532,7 +2613,11 @@
         document.getElementById('flight-edit-idx').value = String(idx);
         document.getElementById('flight-label-input').value = f?.label || '';
         document.getElementById('flight-airline-input').value = f?.airline || '';
-        document.getElementById('flight-route-input').value = f?.route || '';
+        document.getElementById('flight-date-input').value = f?.flight_date ? formatIsoToYyyymmdd(f.flight_date) : (trip.start_date ? formatIsoToYyyymmdd(trip.start_date) : '');
+        document.getElementById('flight-start-input').value = f?.start_time || '';
+        document.getElementById('flight-end-input').value = f?.end_time || '';
+        document.getElementById('flight-origin-input').value = f?.origin || '';
+        document.getElementById('flight-dest-input').value = f?.destination || '';
         document.getElementById('flight-note-input').value = f?.note || '';
         document.getElementById('flight-editor').classList.remove('hidden');
         document.getElementById('flight-label-input').focus();
@@ -2545,21 +2630,40 @@
         e.preventDefault();
         const trip = getActiveTrip();
         if (!trip) return;
+        const dateIso = parseYyyymmddToIso(document.getElementById('flight-date-input').value);
+        if (!dateIso) {
+          showToast('請輸入正確的 8 位數字日期（例：20261122）');
+          return;
+        }
+        const label = document.getElementById('flight-label-input').value.trim();
+        const airline = document.getElementById('flight-airline-input').value.trim();
+        const start_time = document.getElementById('flight-start-input').value.trim();
+        const end_time = document.getElementById('flight-end-input').value.trim();
+        const origin = document.getElementById('flight-origin-input').value.trim();
+        const destination = document.getElementById('flight-dest-input').value.trim();
+        const note = document.getElementById('flight-note-input').value.trim();
+        const md = `${Number(dateIso.slice(5, 7))}/${Number(dateIso.slice(8, 10))}`;
         const idx = Number(document.getElementById('flight-edit-idx').value);
         const entry = {
-          label: document.getElementById('flight-label-input').value.trim(),
-          airline: document.getElementById('flight-airline-input').value.trim(),
-          route: document.getElementById('flight-route-input').value.trim(),
-          note: document.getElementById('flight-note-input').value.trim()
+          label,
+          airline,
+          flight_date: dateIso,
+          start_time,
+          end_time,
+          origin,
+          destination,
+          route: `${md} ${start_time} ${origin} → ${end_time} ${destination}`.trim(),
+          note
         };
         const flights = [...(trip.overview?.flights || [])];
         if (idx >= 0 && idx < flights.length) flights[idx] = entry;
         else flights.push(entry);
         try {
           await saveTripOverview(trip, { ...(trip.overview || {}), flights });
+          await syncFlightToTimeline(trip, entry);
           document.getElementById('flight-editor').classList.add('hidden');
-          renderTripHeader();
-          showToast('航班資訊已儲存！');
+          renderView();
+          showToast('航班資訊已儲存並同步至行程表！');
         } catch (err) {
           showToast(`儲存失敗：${err.message || ''}`);
         }
@@ -2662,7 +2766,7 @@
               title: h.name,
               location_name: h.name,
               address: h.address || '',
-              notes: '住宿含晚餐'
+              notes: ''
             });
           }
           if (h.has_breakfast) {
@@ -2676,7 +2780,7 @@
               title: h.name,
               location_name: h.name,
               address: h.address || '',
-              notes: '住宿含隔天早餐'
+              notes: ''
             });
           }
         }
@@ -2895,11 +2999,6 @@
         if (!btn) return;
         filters.day = btn.dataset.day;
         renderFilters();
-        renderTimeline();
-      });
-
-      document.getElementById('toggle-hide-optional').addEventListener('change', e => {
-        filters.hideOptional = e.target.checked;
         renderTimeline();
       });
 
