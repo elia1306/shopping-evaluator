@@ -79,7 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.3</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.4</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -253,11 +253,11 @@
             <label for="field-date" class="mb-1 block font-bold">日期</label>
             <input id="field-date" type="date" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
-          <div>
+          <div id="start-time-top-wrap">
             <label id="label-start-time" for="field-start-time" class="mb-1 block font-bold">開始時間</label>
             <input id="field-start-time" type="text" placeholder="如 09:30" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
-          <div>
+          <div id="end-time-top-wrap">
             <label id="label-end-time" for="field-end-time" class="mb-1 block font-bold">結束時間</label>
             <input id="field-end-time" type="text" placeholder="如 11:30" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
@@ -277,7 +277,7 @@
               <option value="其他">其他</option>
             </select>
           </div>
-          <div class="sm:col-span-2">
+          <div id="parent-id-wrap" class="non-transit-only sm:col-span-2">
             <label for="field-parent-id" class="mb-1 block font-bold">上層主行程（選填，設為該行程的子行程）</label>
             <select id="field-parent-id" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none">
               <option value="">（無 — 設為獨立主行程）</option>
@@ -286,11 +286,11 @@
         </div>
 
         <div>
-          <label for="field-title" class="mb-1 block font-bold">行程標題 *</label>
+          <label id="label-title" for="field-title" class="mb-1 block font-bold">行程標題 *</label>
           <input id="field-title" type="text" required placeholder="例：小網神社（洗錢）" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
         </div>
 
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div id="location-address-wrap" class="non-transit-only grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label for="field-location-name" class="mb-1 block font-bold">地點名稱（用於 Google Maps 搜尋）</label>
             <input id="field-location-name" type="text" placeholder="例：小網神社" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
@@ -301,7 +301,7 @@
           </div>
         </div>
 
-        <div>
+        <div id="maps-url-wrap" class="non-transit-only">
           <div class="mb-1 flex items-center justify-between">
             <label for="field-google-maps-url" class="font-bold">Google Maps 專屬連結（留空會自動依地點／地址產生）</label>
             <a id="preview-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="font-bold text-[#2563EB] underline">預覽地圖 ↗</a>
@@ -337,7 +337,7 @@
                 </button>
               </div>
             </div>
-            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <div>
                 <label for="field-transit-origin" class="mb-1 block font-bold">出發地</label>
                 <input id="field-transit-origin" type="text" placeholder="例：桃園機場 T1" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
@@ -346,8 +346,19 @@
                 <label for="field-transit-destination" class="mb-1 block font-bold">目的地</label>
                 <input id="field-transit-destination" type="text" placeholder="例：成田機場 T2" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
               </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               <div>
-                <label for="field-transit-duration" class="mb-1 block font-bold">移動耗時（依起訖自動算）</label>
+                <label for="field-transit-start" class="mb-1 block font-bold">出發時間</label>
+                <input id="field-transit-start" type="text" placeholder="如 10:10" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="field-transit-end" class="mb-1 block font-bold">預計抵達</label>
+                <input id="field-transit-end" type="text" placeholder="如 14:20" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label for="field-transit-duration" class="mb-1 block font-bold">移動耗時（自動算）</label>
                 <input id="field-transit-duration" type="text" placeholder="例：3h 10m" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-2 text-sm outline-none" />
               </div>
             </div>
@@ -1505,7 +1516,6 @@
 
             ${isReadOnlyUI() ? '' : `
               <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1">
-                <button type="button" data-action="add-sub" data-id="${escapeHtml(item.id)}" data-day="${item.day_number || 1}" class="ehon-btn rounded-xl bg-[#A8D3E6]/70 px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:brightness-95">＋ 子行程</button>
                 <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">編輯</button>
                 <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F2A497]/50">刪除</button>
               </div>
@@ -1962,8 +1972,8 @@
     function autoFillTransitDuration(force = false) {
       if (document.getElementById('field-category')?.value !== '交通') return;
       if (transitDurationManual && !force) return;
-      const startVal = document.getElementById('field-start-time')?.value.trim();
-      const endVal = document.getElementById('field-end-time')?.value.trim();
+      const startVal = document.getElementById('field-transit-start')?.value.trim() || document.getElementById('field-start-time')?.value.trim();
+      const endVal = document.getElementById('field-transit-end')?.value.trim() || document.getElementById('field-end-time')?.value.trim();
       const isFlight = document.getElementById('field-transit-mode')?.value === '✈️';
       const tz = isFlight ? Number(document.getElementById('field-transit-tz')?.value || 0) : 0;
       const calc = computeDurationText(startVal, endVal, tz);
@@ -1994,18 +2004,24 @@
       const section = document.getElementById('transit-builder-section');
       const cat = document.getElementById('field-category')?.value;
       const isTransit = cat === '交通';
-      const lblStart = document.getElementById('label-start-time');
-      const lblEnd = document.getElementById('label-end-time');
-      if (lblStart) lblStart.textContent = isTransit ? '出發時間' : '開始時間';
-      if (lblEnd) lblEnd.textContent = isTransit ? '預計抵達' : '結束時間';
+
+      document.getElementById('start-time-top-wrap')?.classList.toggle('hidden', isTransit);
+      document.getElementById('end-time-top-wrap')?.classList.toggle('hidden', isTransit);
+      document.querySelectorAll('#item-form .non-transit-only').forEach(el => {
+        el.classList.toggle('hidden', isTransit);
+      });
+
+      const lblTitle = document.getElementById('label-title');
+      const titleInput = document.getElementById('field-title');
+      if (lblTitle) lblTitle.textContent = isTransit ? '交通標題／班次（選填，留空會自動帶入起訖地）' : '行程標題 *';
+      if (titleInput) {
+        titleInput.required = !isTransit;
+        titleInput.placeholder = isTransit ? '例：STARLUX JX802 或 新幹線のぞみ' : '例：小網神社（洗錢）';
+      }
+
       if (!section) return;
-      const hasContent = Boolean(
-        document.getElementById('field-transit-origin')?.value.trim() ||
-        document.getElementById('field-transit-destination')?.value.trim() ||
-        document.getElementById('field-transit-duration')?.value.trim() ||
-        collectModalTransitSteps().length
-      );
-      if (forceOpen || isTransit || hasContent) {
+      section.classList.toggle('hidden', !isTransit);
+      if (forceOpen || isTransit) {
         section.open = true;
       } else {
         section.open = false;
@@ -2024,6 +2040,8 @@
       setModalTransitMode('🚆');
       document.getElementById('field-transit-origin').value = '';
       document.getElementById('field-transit-destination').value = '';
+      document.getElementById('field-transit-start').value = '';
+      document.getElementById('field-transit-end').value = '';
       document.getElementById('field-transit-duration').value = '';
       renderModalTransitSteps([]);
       setFormImagePreview('');
@@ -2037,6 +2055,8 @@
         document.getElementById('field-date').value = item.item_date || computeDateForDay(trip, item.day_number || 1);
         document.getElementById('field-start-time').value = item.start_time || '';
         document.getElementById('field-end-time').value = item.end_time || '';
+        document.getElementById('field-transit-start').value = item.start_time || '';
+        document.getElementById('field-transit-end').value = item.end_time || '';
         document.getElementById('field-category').value = item.category || '景點';
         document.getElementById('field-title').value = item.title || '';
         document.getElementById('field-location-name').value = item.location_name || '';
@@ -2067,7 +2087,10 @@
         document.getElementById('field-day').value = d;
         document.getElementById('field-date').value = computeDateForDay(trip, d);
         if (preset?.category) document.getElementById('field-category').value = preset.category;
-        if (preset?.startTime) document.getElementById('field-start-time').value = preset.startTime;
+        if (preset?.startTime) {
+          document.getElementById('field-start-time').value = preset.startTime;
+          document.getElementById('field-transit-start').value = preset.startTime;
+        }
         populateParentSelect(d, '', defaultParentId || '');
       }
       syncTransitBuilderVisibility(Boolean(preset?.category === '交通'));
@@ -2510,8 +2533,22 @@
         setModalTransitTz(btn.dataset.transitTz);
         autoFillTransitDuration(true);
       });
-      document.getElementById('field-start-time').addEventListener('input', () => autoFillTransitDuration(true));
-      document.getElementById('field-end-time').addEventListener('input', () => autoFillTransitDuration(true));
+      document.getElementById('field-start-time').addEventListener('input', e => {
+        document.getElementById('field-transit-start').value = e.target.value;
+        autoFillTransitDuration(true);
+      });
+      document.getElementById('field-end-time').addEventListener('input', e => {
+        document.getElementById('field-transit-end').value = e.target.value;
+        autoFillTransitDuration(true);
+      });
+      document.getElementById('field-transit-start').addEventListener('input', e => {
+        document.getElementById('field-start-time').value = e.target.value;
+        autoFillTransitDuration(true);
+      });
+      document.getElementById('field-transit-end').addEventListener('input', e => {
+        document.getElementById('field-end-time').value = e.target.value;
+        autoFillTransitDuration(true);
+      });
       document.getElementById('field-transit-duration').addEventListener('input', () => {
         transitDurationManual = Boolean(document.getElementById('field-transit-duration')?.value.trim());
       });
@@ -2543,21 +2580,35 @@
         const id = document.getElementById('field-id').value;
         const existing = id ? state.items.find(x => x.id === id) : null;
         const dayNum = Number(document.getElementById('field-day').value) || 1;
+        const cat = document.getElementById('field-category').value;
+        const isTransitCat = cat === '交通';
+        const originVal = document.getElementById('field-transit-origin').value.trim();
+        const destVal = document.getElementById('field-transit-destination').value.trim();
+        let titleVal = document.getElementById('field-title').value.trim();
+        if (isTransitCat && !titleVal) {
+          titleVal = (originVal || destVal) ? `${originVal || '出發地'} → ${destVal || '目的地'}` : '交通移動';
+        }
+        const startVal = isTransitCat
+          ? (document.getElementById('field-transit-start').value.trim() || document.getElementById('field-start-time').value.trim())
+          : document.getElementById('field-start-time').value.trim();
+        const endVal = isTransitCat
+          ? (document.getElementById('field-transit-end').value.trim() || document.getElementById('field-end-time').value.trim())
+          : document.getElementById('field-end-time').value.trim();
 
         const item = {
           id: id || crypto.randomUUID(),
           trip_id: trip.id,
-          parent_id: document.getElementById('field-parent-id').value || null,
+          parent_id: isTransitCat ? null : (document.getElementById('field-parent-id').value || null),
           day_number: dayNum,
           item_date: document.getElementById('field-date').value || computeDateForDay(trip, dayNum) || null,
-          start_time: document.getElementById('field-start-time').value.trim(),
-          end_time: document.getElementById('field-end-time').value.trim(),
+          start_time: startVal,
+          end_time: endVal,
           sort_order: existing ? existing.sort_order : 50,
-          category: document.getElementById('field-category').value,
-          title: document.getElementById('field-title').value.trim(),
-          location_name: document.getElementById('field-location-name').value.trim(),
-          address: document.getElementById('field-address').value.trim(),
-          google_maps_url: document.getElementById('field-google-maps-url').value.trim(),
+          category: cat,
+          title: titleVal,
+          location_name: isTransitCat ? '' : document.getElementById('field-location-name').value.trim(),
+          address: isTransitCat ? '' : document.getElementById('field-address').value.trim(),
+          google_maps_url: isTransitCat ? '' : document.getElementById('field-google-maps-url').value.trim(),
           transit_info: serializeTransitMeta({
             mode: document.getElementById('field-transit-mode').value,
             origin: document.getElementById('field-transit-origin').value,
