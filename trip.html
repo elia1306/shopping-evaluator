@@ -79,7 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.4</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.5</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -450,6 +450,26 @@
           <div>
             <label for="trip-end-input" class="mb-1 block font-bold">回程日期 *</label>
             <input id="trip-end-input" type="date" required class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="sm:col-span-2">
+            <label for="trip-country-input" class="mb-1 block font-bold">旅遊國家（用於航班時差）</label>
+            <select id="trip-country-input" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none">
+              <option value="JP">日本（+1h）</option>
+              <option value="KR">韓國（+1h）</option>
+              <option value="HK">香港／澳門／星馬（無時差）</option>
+              <option value="TH">泰國／越南／印尼（-1h）</option>
+              <option value="AU">澳洲東岸（+2h）</option>
+              <option value="EU">歐洲德法義瑞（-7h）</option>
+              <option value="UK">英國倫敦（-8h）</option>
+              <option value="USW">美國西岸（-16h）</option>
+              <option value="CUSTOM">其他（自訂時差）</option>
+            </select>
+          </div>
+          <div>
+            <label for="trip-tz-input" class="mb-1 block font-bold">時差 (小時)</label>
+            <input id="trip-tz-input" type="number" step="0.5" min="-20" max="20" value="1" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-3 py-2 text-sm outline-none" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-3">
@@ -1958,6 +1978,47 @@
 
     let transitDurationManual = false;
 
+    const COUNTRY_TZ_MAP = {
+      JP: { name: '日本', tz: 1 },
+      KR: { name: '韓國', tz: 1 },
+      HK: { name: '港澳星馬', tz: 0 },
+      TH: { name: '泰越印', tz: -1 },
+      AU: { name: '澳洲', tz: 2 },
+      EU: { name: '歐洲', tz: -7 },
+      UK: { name: '英國', tz: -8 },
+      USW: { name: '美西', tz: -16 }
+    };
+
+    function getTripCountryMeta(trip) {
+      const country = trip?.overview?.country || 'JP';
+      const preset = COUNTRY_TZ_MAP[country];
+      const tz = trip?.overview?.tz_offset != null ? Number(trip.overview.tz_offset) : (preset ? preset.tz : 1);
+      return {
+        country,
+        name: preset ? preset.name : (trip?.destination || '目的地'),
+        tz: Number.isFinite(tz) ? tz : 0
+      };
+    }
+
+    function renderModalTransitTzButtons() {
+      const wrap = document.getElementById('transit-tz-wrap');
+      if (!wrap) return;
+      const meta = getTripCountryMeta(getActiveTrip());
+      const tz = meta.tz;
+      const fmtTz = (v) => `${v > 0 ? '+' : ''}${v}h`;
+      const curVal = document.getElementById('field-transit-tz')?.value ?? '0';
+      wrap.innerHTML = `
+        <span class="font-bold text-[#3E3A39]">航班時差：</span>
+        <input id="field-transit-tz" type="hidden" value="${escapeHtml(curVal)}" />
+        <button type="button" data-transit-tz="0" class="transit-tz-btn rounded-lg border border-[#3E3A39] bg-white px-2 py-0.5 font-bold text-[#3E3A39]">無時差 (0h)</button>
+        ${tz !== 0 ? `
+          <button type="button" data-transit-tz="${tz}" class="transit-tz-btn rounded-lg border border-[#3E3A39] bg-white px-2 py-0.5 font-bold text-[#3E3A39]">去程：台灣→${escapeHtml(meta.name)} (${fmtTz(tz)})</button>
+          <button type="button" data-transit-tz="${-tz}" class="transit-tz-btn rounded-lg border border-[#3E3A39] bg-white px-2 py-0.5 font-bold text-[#3E3A39]">回程：${escapeHtml(meta.name)}→台灣 (${fmtTz(-tz)})</button>
+        ` : ''}
+      `;
+      setModalTransitTz(curVal);
+    }
+
     function setModalTransitTz(tz = 0) {
       const val = String(Number(tz) || 0);
       const input = document.getElementById('field-transit-tz');
@@ -2036,6 +2097,7 @@
       document.getElementById('field-id').value = '';
       document.getElementById('field-json-paste').value = '';
       transitDurationManual = false;
+      renderModalTransitTzButtons();
       setModalTransitTz(0);
       setModalTransitMode('🚆');
       document.getElementById('field-transit-origin').value = '';
@@ -2118,8 +2180,13 @@
         document.getElementById('trip-dest-input').value = t.destination || '';
         document.getElementById('trip-start-input').value = t.start_date || '';
         document.getElementById('trip-end-input').value = t.end_date || '';
+        const cMeta = getTripCountryMeta(t);
+        document.getElementById('trip-country-input').value = COUNTRY_TZ_MAP[cMeta.country] ? cMeta.country : 'CUSTOM';
+        document.getElementById('trip-tz-input').value = cMeta.tz;
       } else {
         document.getElementById('trip-modal-title').textContent = '建立新旅程';
+        document.getElementById('trip-country-input').value = 'JP';
+        document.getElementById('trip-tz-input').value = 1;
       }
       const m = document.getElementById('trip-modal');
       m.classList.remove('hidden');
@@ -2521,10 +2588,29 @@
         populateParentSelect(d, document.getElementById('field-id').value, document.getElementById('field-parent-id').value);
       });
       document.getElementById('btn-apply-json').addEventListener('click', () => applyJsonInput(document.getElementById('field-json-paste').value));
+      const autoDetectFlightTz = () => {
+        if (document.getElementById('field-category')?.value !== '交通') return;
+        if (document.getElementById('field-transit-mode')?.value !== '✈️') return;
+        const meta = getTripCountryMeta(getActiveTrip());
+        if (!meta.tz) return;
+        const origin = document.getElementById('field-transit-origin')?.value || '';
+        const dest = document.getElementById('field-transit-destination')?.value || '';
+        const twRe = /台灣|桃園|台北|松山|高雄|台中|小港|TPE|TSA|KHH|RMQ/i;
+        if (twRe.test(origin) && !twRe.test(dest)) {
+          setModalTransitTz(meta.tz);
+          autoFillTransitDuration();
+        } else if (twRe.test(dest) && !twRe.test(origin)) {
+          setModalTransitTz(-meta.tz);
+          autoFillTransitDuration();
+        }
+      };
+      document.getElementById('field-transit-origin').addEventListener('input', autoDetectFlightTz);
+      document.getElementById('field-transit-destination').addEventListener('input', autoDetectFlightTz);
       document.getElementById('transit-mode-buttons').addEventListener('click', e => {
         const btn = e.target.closest('[data-transit-mode]');
         if (!btn) return;
         setModalTransitMode(btn.dataset.transitMode);
+        autoDetectFlightTz();
         autoFillTransitDuration();
       });
       document.getElementById('transit-tz-wrap').addEventListener('click', e => {
@@ -2651,9 +2737,22 @@
       document.getElementById('btn-cancel-trip').addEventListener('click', closeTripModal);
       document.getElementById('trip-modal').addEventListener('click', e => { if (e.target.id === 'trip-modal') closeTripModal(); });
 
+      document.getElementById('trip-country-input').addEventListener('change', e => {
+        const preset = COUNTRY_TZ_MAP[e.target.value];
+        if (preset) document.getElementById('trip-tz-input').value = preset.tz;
+      });
+      document.getElementById('trip-tz-input').addEventListener('input', () => {
+        const val = Number(document.getElementById('trip-tz-input').value);
+        const sel = document.getElementById('trip-country-input');
+        const preset = COUNTRY_TZ_MAP[sel.value];
+        if (preset && preset.tz !== val) sel.value = 'CUSTOM';
+      });
+
       document.getElementById('trip-form').addEventListener('submit', async e => {
         e.preventDefault();
         const editId = document.getElementById('trip-id-input').value;
+        const countryVal = document.getElementById('trip-country-input').value || 'JP';
+        const tzVal = Number(document.getElementById('trip-tz-input').value);
         const payload = {
           title: document.getElementById('trip-title-input').value.trim(),
           destination: document.getElementById('trip-dest-input').value.trim(),
@@ -2665,10 +2764,16 @@
           if (editId) {
             const idx = state.trips.findIndex(t => t.id === editId);
             if (idx === -1) return;
-            const updated = { ...state.trips[idx], ...payload };
+            const nextOverview = {
+              ...(state.trips[idx].overview || {}),
+              country: countryVal,
+              tz_offset: Number.isFinite(tzVal) ? tzVal : 0
+            };
+            const updated = { ...state.trips[idx], ...payload, overview: nextOverview };
             if (currentUser && supabaseClient) {
               const { data, error } = await supabaseClient.from('trips').update({
                 ...payload,
+                overview: nextOverview,
                 updated_at: new Date().toISOString()
               }).eq('id', editId).select().single();
               if (error) throw error;
@@ -2684,7 +2789,7 @@
             const newTrip = {
               id: crypto.randomUUID(),
               ...payload,
-              overview: { flights: [], hotels: [], tips: [] }
+              overview: { flights: [], hotels: [], tips: [], country: countryVal, tz_offset: Number.isFinite(tzVal) ? tzVal : 0 }
             };
             if (currentUser && supabaseClient) {
               const { data, error } = await supabaseClient.from('trips').insert({
