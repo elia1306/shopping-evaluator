@@ -79,7 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.7</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.8</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1590,7 +1590,7 @@
             <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 cursor-pointer" data-action="toggle-card" data-id="${escapeHtml(item.id)}">
               ${planBadge}
               <span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${catColor} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg(item.category || '景點', 'w-3.5 h-3.5')} ${escapeHtml(item.category || '景點')}</span>
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3E3A39]/75">${getEhonSvg('clock', 'w-3.5 h-3.5')} ${escapeHtml(timeStr)}</span>
+              ${isStay ? '' : `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3E3A39]/75">${getEhonSvg('clock', 'w-3.5 h-3.5')} ${escapeHtml(timeStr)}</span>`}
               ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">${getEhonSvg('ticket', 'w-3.5 h-3.5')} ${escapeHtml(item.reservation_code)}</button>` : ''}
               ${item.cost_note ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('yen', 'w-3.5 h-3.5')} ${escapeHtml(item.cost_note)}</span>` : ''}
             </div>
@@ -1756,12 +1756,11 @@
                   </div>
                 ` : (isStayItem ? `
                   <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
-                    <span>${escapeHtml(parent.start_time || '今晚')}</span>
+                    <span>今晚</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
                       <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#D8B4E2]">${getEhonSvg('stay', 'w-4 h-4')}</span>
                       <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : 'bg-[#D8B4E2]'}"></div>
                     </div>
-                    ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
                   </div>
                 ` : `
                   <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/75 sm:w-12">
@@ -2076,6 +2075,7 @@
       const section = document.getElementById('transit-builder-section');
       const cat = document.getElementById('field-category')?.value;
       const isTransit = cat === '交通';
+      const isStay = cat === '住宿';
 
       document.querySelectorAll('#modal-entry-type-tabs .entry-type-btn').forEach(btn => {
         const active = (btn.dataset.entryType === 'transit') === isTransit;
@@ -2083,8 +2083,8 @@
         btn.classList.toggle('bg-white', !active);
       });
 
-      document.getElementById('start-time-top-wrap')?.classList.toggle('hidden', isTransit);
-      document.getElementById('end-time-top-wrap')?.classList.toggle('hidden', isTransit);
+      document.getElementById('start-time-top-wrap')?.classList.toggle('hidden', isTransit || isStay);
+      document.getElementById('end-time-top-wrap')?.classList.toggle('hidden', isTransit || isStay);
       document.querySelectorAll('#item-form .non-transit-only').forEach(el => {
         el.classList.toggle('hidden', isTransit);
       });
@@ -2698,18 +2698,23 @@
         const dayNum = Number(document.getElementById('field-day').value) || 1;
         const cat = document.getElementById('field-category').value;
         const isTransitCat = cat === '交通';
+        const isStayCat = cat === '住宿';
         const originVal = document.getElementById('field-transit-origin').value.trim();
         const destVal = document.getElementById('field-transit-destination').value.trim();
         let titleVal = document.getElementById('field-title').value.trim();
         if (isTransitCat && !titleVal) {
           titleVal = (originVal || destVal) ? `${originVal || '出發地'} → ${destVal || '目的地'}` : '交通移動';
         }
-        const startVal = isTransitCat
-          ? (document.getElementById('field-transit-start').value.trim() || document.getElementById('field-start-time').value.trim())
-          : document.getElementById('field-start-time').value.trim();
-        const endVal = isTransitCat
-          ? (document.getElementById('field-transit-end').value.trim() || document.getElementById('field-end-time').value.trim())
-          : document.getElementById('field-end-time').value.trim();
+        const startVal = isStayCat
+          ? ''
+          : (isTransitCat
+            ? (document.getElementById('field-transit-start').value.trim() || document.getElementById('field-start-time').value.trim())
+            : document.getElementById('field-start-time').value.trim());
+        const endVal = isStayCat
+          ? ''
+          : (isTransitCat
+            ? (document.getElementById('field-transit-end').value.trim() || document.getElementById('field-end-time').value.trim())
+            : document.getElementById('field-end-time').value.trim());
 
         const item = {
           id: id || crypto.randomUUID(),
