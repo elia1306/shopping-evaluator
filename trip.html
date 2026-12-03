@@ -59,8 +59,10 @@
       transform: translateY(2px);
       box-shadow: 0 0 0 #3E3A39;
     }
-    *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#F6D27A] selection:text-[#3E3A39]">
@@ -77,6 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.0</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -100,12 +103,12 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <nav id="main-page-nav" aria-label="切換頁面" class="inline-flex flex-wrap rounded-2xl border-[2.5px] border-[#3E3A39] bg-[#FFFCF6] p-0.5 text-xs font-bold">
-            <a href="https://elia1306.github.io/japan-shopping/" data-hide-in-share="true" class="whitespace-nowrap rounded-xl px-2.5 py-1 text-[#3E3A39] transition hover:bg-[#F2A497]/40 sm:px-3">推薦好物 ↗</a>
-            <a href="./food.html" id="nav-food-link" class="whitespace-nowrap rounded-xl px-2.5 py-1 text-[#3E3A39] transition hover:bg-[#A8D3E6]/40 sm:px-3">美食雷達</a>
-            <a href="./trip.html" id="nav-trip-link" class="whitespace-nowrap rounded-xl bg-[#F6D27A] px-2.5 py-1 text-[#3E3A39] sm:px-3">旅遊行程</a>
-            <a href="./expenses.html" id="nav-expenses-link" class="whitespace-nowrap rounded-xl px-2.5 py-1 text-[#3E3A39] transition hover:bg-[#F2A497]/40 sm:px-3">旅遊記帳</a>
-            <a href="./japanese.html" id="nav-japanese-link" class="whitespace-nowrap rounded-xl px-2.5 py-1 text-[#3E3A39] transition hover:bg-[#A8D3E6]/40 sm:px-3">日文手冊</a>
+          <nav id="main-page-nav" aria-label="切換頁面" class="no-scrollbar flex w-full flex-nowrap overflow-x-auto rounded-2xl border-[2.5px] border-[#3E3A39] bg-[#FFFCF6] p-0.5 text-xs font-bold sm:inline-flex sm:w-auto">
+            <a href="https://elia1306.github.io/japan-shopping/" data-hide-in-share="true" class="shrink-0 whitespace-nowrap rounded-xl px-2.5 py-1 text-[#3E3A39] transition hover:bg-[#F2A497]/40 sm:px-3">推薦好物 ↗</a>
+            <a href="./food.html" id="nav-food-link" class="shrink-0 whitespace-nowrap rounded-xl px-2.5 py-1 text-[#3E3A39] transition hover:bg-[#A8D3E6]/40 sm:px-3">美食雷達</a>
+            <a href="./trip.html" id="nav-trip-link" class="shrink-0 whitespace-nowrap rounded-xl bg-[#F6D27A] px-2.5 py-1 text-[#3E3A39] sm:px-3">旅遊行程</a>
+            <a href="./expenses.html" id="nav-expenses-link" class="shrink-0 whitespace-nowrap rounded-xl px-2.5 py-1 text-[#3E3A39] transition hover:bg-[#F2A497]/40 sm:px-3">旅遊記帳</a>
+            <a href="./japanese.html" id="nav-japanese-link" class="shrink-0 whitespace-nowrap rounded-xl px-2.5 py-1 text-[#3E3A39] transition hover:bg-[#A8D3E6]/40 sm:px-3">日文手冊</a>
           </nav>
           <p id="header-subtitle" class="hidden text-xs text-[#3E3A39]/75 sm:block sm:text-sm">選擇要查閱的旅遊行程，或建立一份全新的旅程</p>
         </div>
@@ -113,7 +116,7 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+  <main class="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
 
     <!-- VIEW 1: Trip Selection Grid -->
     <section id="view-trip-list" aria-label="旅遊行程選擇">
@@ -207,8 +210,8 @@
       </section>
 
       <!-- Day Selector -->
-      <section aria-label="天數切換" class="ehon-box mb-6 flex flex-col gap-3 bg-[#FFFCF6] p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex flex-wrap items-center gap-2" id="day-tabs"></div>
+      <section aria-label="天數切換" class="ehon-box mb-5 flex flex-col gap-2.5 bg-[#FFFCF6] p-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-4">
+        <div class="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0" id="day-tabs"></div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#3E3A39] bg-[#FFFCF6] px-2.5 py-1.5 text-xs font-bold">
             <input id="toggle-hide-done" type="checkbox" class="accent-[#3E3A39]" />
@@ -228,8 +231,8 @@
   </main>
 
   <!-- Add/Edit Item Modal -->
-  <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3E3A39]/50 p-3 sm:p-6">
-    <div class="ehon-box max-h-[92vh] w-full max-w-2xl overflow-y-auto bg-[#FFFCF6] p-5 sm:p-6">
+  <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3E3A39]/50 p-2.5 sm:p-6">
+    <div class="ehon-box max-h-[92vh] w-full max-w-2xl overflow-y-auto bg-[#FFFCF6] p-4 sm:p-6">
       <div class="mb-4 flex items-center justify-between border-b-2 border-[#3E3A39]/15 pb-3">
         <h2 id="item-modal-title" class="text-lg font-bold text-[#3E3A39]">新增行程項目</h2>
         <button id="btn-close-item" type="button" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold">✕</button>
@@ -1360,12 +1363,12 @@
       const days = Array.from(daySet).sort((a, b) => a - b);
 
       document.getElementById('day-tabs').innerHTML = `
-        <button data-day="all" class="ehon-btn rounded-2xl px-3 py-1.5 text-xs font-bold ${filters.day === 'all' ? 'bg-[#F6D27A]' : 'bg-[#FFFCF6]'}">全部天數</button>
+        <button data-day="all" class="ehon-btn shrink-0 whitespace-nowrap rounded-2xl px-3 py-1.5 text-xs font-bold ${filters.day === 'all' ? 'bg-[#F6D27A]' : 'bg-[#FFFCF6]'}">全部天數</button>
         ${days.map(d => {
           const dateStr = computeDateForDay(trip, d);
           const label = dateStr ? `Day ${d} (${dateStr.slice(5).replace('-', '/')})` : `Day ${d}`;
           const active = String(filters.day) === String(d);
-          return `<button data-day="${d}" class="ehon-btn rounded-2xl px-3 py-1.5 text-xs font-bold ${active ? 'bg-[#F6D27A]' : 'bg-[#FFFCF6]'}">${escapeHtml(label)}</button>`;
+          return `<button data-day="${d}" class="ehon-btn shrink-0 whitespace-nowrap rounded-2xl px-3 py-1.5 text-xs font-bold ${active ? 'bg-[#F6D27A]' : 'bg-[#FFFCF6]'}">${escapeHtml(label)}</button>`;
         }).join('')}
       `;
     }
@@ -1687,7 +1690,7 @@
                 ` : '';
 
                 const railHtml = isTransitItem ? `
-                  <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
+                  <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
                       <div class="w-0.5 flex-1 border-l-2 border-dashed border-[#4E8CA8]/65"></div>
@@ -1697,7 +1700,7 @@
                     ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
                   </div>
                 ` : (isStayItem ? `
-                  <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
+                  <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
                       <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#D8B4E2]">${getEhonSvg('stay', 'w-4 h-4')}</span>
@@ -1706,7 +1709,7 @@
                     ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
                   </div>
                 ` : `
-                  <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/75 sm:w-12">
+                  <div class="flex w-9 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/75 sm:w-12">
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
                       <span class="h-2.5 w-2.5 rounded-full border-2 border-[#3E3A39] bg-white"></span>
@@ -1717,11 +1720,11 @@
                 `);
 
                 const insertBetweenHtml = (!isReadOnlyUI() && idx < topLevel.length - 1) ? `
-                  <div class="flex items-center gap-2.5 sm:gap-3.5">
-                    <div class="flex w-10 shrink-0 justify-center sm:w-12">
+                  <div class="flex items-center gap-2 sm:gap-3.5">
+                    <div class="flex w-9 shrink-0 justify-center sm:w-12">
                       <div class="h-4 border-l-2 border-dashed border-[#3E3A39]/25"></div>
                     </div>
-                    <button type="button" data-action="insert-transit" data-day="${dayNum}" data-time="${escapeHtml(parent.end_time || parent.start_time || '')}" class="inline-flex items-center gap-1 rounded-full border border-dashed border-[#3E3A39]/35 bg-[#FFFCF6] px-2.5 py-0.5 text-[10px] font-bold text-[#3E3A39]/65 transition hover:border-[#3E3A39] hover:bg-[#A8D3E6]/35 hover:text-[#3E3A39]">
+                    <button type="button" data-action="insert-transit" data-day="${dayNum}" data-time="${escapeHtml(parent.end_time || parent.start_time || '')}" class="inline-flex items-center gap-1 rounded-full border border-dashed border-[#3E3A39]/35 bg-[#FFFCF6] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39]/70 transition hover:border-[#3E3A39] hover:bg-[#A8D3E6]/35 hover:text-[#3E3A39] sm:py-0.5 sm:text-[10px]">
                       ＋ 插入交通／移動
                     </button>
                   </div>
@@ -1730,7 +1733,7 @@
                 return `
                   <div class="space-y-2.5">
                     ${transitPillHtml}
-                    <div class="flex items-stretch gap-2.5 sm:gap-3.5">
+                    <div class="flex items-stretch gap-2 sm:gap-3.5">
                       ${railHtml}
                       <div class="min-w-0 flex-1">
                         ${renderItemCard(parent, false, subs.length)}
@@ -1890,10 +1893,10 @@
       emptyEl.classList.add('hidden');
       listEl.innerHTML = steps.map((s, idx) => `
         <div class="transit-step-row flex flex-wrap items-center gap-1.5 sm:flex-nowrap" data-step-index="${idx}">
-          <input type="text" data-step-field="time" value="${escapeHtml(s.time || '')}" placeholder="08:00" class="w-20 shrink-0 rounded-xl border-2 border-[#3E3A39] bg-white px-2 py-1 text-xs font-bold outline-none" />
-          <input type="text" data-step-field="label" value="${escapeHtml(s.label || '')}" placeholder="例：抵達機場報到／起飛" class="min-w-0 flex-1 rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1 text-xs outline-none" />
-          <input type="text" data-step-field="duration" value="${escapeHtml(s.duration || '')}" placeholder="耗時如 3h 10m" class="w-28 shrink-0 rounded-xl border-2 border-[#3E3A39] bg-white px-2 py-1 text-xs outline-none" />
-          <button type="button" data-action="remove-transit-step" class="shrink-0 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/60 px-2 py-1 text-[11px] font-bold text-[#3E3A39] hover:bg-[#F2A497]" title="刪除此步驟">✕</button>
+          <input type="text" data-step-field="time" value="${escapeHtml(s.time || '')}" placeholder="08:00" class="w-16 shrink-0 rounded-xl border-2 border-[#3E3A39] bg-white px-2 py-1.5 text-xs font-bold outline-none sm:w-20 sm:py-1" />
+          <input type="text" data-step-field="label" value="${escapeHtml(s.label || '')}" placeholder="例：抵達機場報到／起飛" class="min-w-[120px] flex-1 rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 text-xs outline-none sm:py-1" />
+          <input type="text" data-step-field="duration" value="${escapeHtml(s.duration || '')}" placeholder="耗時如 3h 10m" class="w-24 shrink-0 rounded-xl border-2 border-[#3E3A39] bg-white px-2 py-1.5 text-xs outline-none sm:w-28 sm:py-1" />
+          <button type="button" data-action="remove-transit-step" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/60 text-xs font-bold text-[#3E3A39] hover:bg-[#F2A497] sm:h-auto sm:w-auto sm:px-2 sm:py-1" title="刪除此步驟">✕</button>
         </div>
       `).join('');
     }
