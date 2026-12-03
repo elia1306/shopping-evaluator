@@ -324,16 +324,20 @@
               <input id="field-transit-mode" type="hidden" value="🚆" />
               <div id="transit-mode-buttons" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <button type="button" data-transit-mode="✈️" class="transit-mode-btn ehon-btn flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-xs font-bold text-[#3E3A39]">
-                  <span>✈️</span><span>飛機</span>
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 28 28" fill="none"><path d="M5 17c-1.2 0-2-.9-2-2 0-1.2.9-2 2-2h5l5-7h3l-2.5 7H21l2.2-2.5H25l-1.2 4 1.2 3.5h-1.8L21 16h-5.5l2.5 6h-3l-5-5H5z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="14.5" r="1.1" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.2"/><circle cx="15" cy="14.5" r="1.1" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.2"/></svg>
+                  <span>飛機</span>
                 </button>
                 <button type="button" data-transit-mode="🚆" class="transit-mode-btn ehon-btn flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-xs font-bold text-[#3E3A39]">
-                  <span>🚆</span><span>鐵路（地鐵/捷運/私鐵）</span>
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 28 28" fill="none"><rect x="6" y="4" width="16" height="17" rx="6" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2"/><rect x="8.5" y="7.5" width="11" height="6" rx="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.8"/><line x1="14" y1="7.5" x2="14" y2="13.5" stroke="#3E3A39" stroke-width="1.6"/><circle cx="10" cy="17" r="1.4" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.4"/><circle cx="18" cy="17" r="1.4" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.4"/><path d="M9 21l-2.5 3.5M19 21l2.5 3.5M8 23.5h12" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span>鐵路（地鐵/捷運/私鐵）</span>
                 </button>
                 <button type="button" data-transit-mode="🚌" class="transit-mode-btn ehon-btn flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-xs font-bold text-[#3E3A39]">
-                  <span>🚌</span><span>公車</span>
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 28 28" fill="none"><rect x="4" y="6" width="20" height="14" rx="5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><rect x="7" y="9" width="6" height="5" rx="1.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.6"/><rect x="15" y="9" width="6" height="5" rx="1.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.6"/><circle cx="9.5" cy="20.5" r="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><circle cx="18.5" cy="20.5" r="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/></svg>
+                  <span>公車</span>
                 </button>
                 <button type="button" data-transit-mode="🚶" class="transit-mode-btn ehon-btn flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-xs font-bold text-[#3E3A39]">
-                  <span>🚶</span><span>步行</span>
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 28 28" fill="none"><circle cx="14.5" cy="6.5" r="3" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><path d="M12.5 11.5c0-1 .8-1.5 2-1.5s2.2.7 2.5 1.8l1 3.2c.3.9-.4 1.5-1.3 1.5h-3.2c-.8 0-1.3-.6-1-1.4z" fill="#F2A497" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M13 16.5l-3 6.5M16.5 16.5l2.5 6.5M12 13l-3.5 2.5" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span>步行</span>
                 </button>
               </div>
             </div>
@@ -555,6 +559,61 @@
       '體驗': '👘',
       '其他': '📌'
     };
+
+    /** Cute picture-book (ehon) inline SVG icons with chunky #3E3A39 outlines and pastel fills. */
+    function getEhonSvg(key, cls = 'w-4 h-4') {
+      const k = String(key || '').trim();
+      const wrap = (inner) => `<svg class="${cls} inline-block shrink-0 align-middle" viewBox="0 0 28 28" fill="none" aria-hidden="true">${inner}</svg>`;
+      switch (k) {
+        case '✈️':
+          return wrap(`<path d="M5 17c-1.2 0-2-.9-2-2 0-1.2.9-2 2-2h5l5-7h3l-2.5 7H21l2.2-2.5H25l-1.2 4 1.2 3.5h-1.8L21 16h-5.5l2.5 6h-3l-5-5H5z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="14.5" r="1.1" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.2"/><circle cx="15" cy="14.5" r="1.1" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.2"/>`);
+        case '🚆':
+          return wrap(`<rect x="6" y="4" width="16" height="17" rx="6" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2"/><rect x="8.5" y="7.5" width="11" height="6" rx="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.8"/><line x1="14" y1="7.5" x2="14" y2="13.5" stroke="#3E3A39" stroke-width="1.6"/><circle cx="10" cy="17" r="1.4" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.4"/><circle cx="18" cy="17" r="1.4" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.4"/><path d="M9 21l-2.5 3.5M19 21l2.5 3.5M8 23.5h12" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/>`);
+        case '🚌':
+          return wrap(`<rect x="4" y="6" width="20" height="14" rx="5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><rect x="7" y="9" width="6" height="5" rx="1.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.6"/><rect x="15" y="9" width="6" height="5" rx="1.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.6"/><circle cx="9.5" cy="20.5" r="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><circle cx="18.5" cy="20.5" r="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/>`);
+        case '🚶':
+          return wrap(`<circle cx="14.5" cy="6.5" r="3" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><path d="M12.5 11.5c0-1 .8-1.5 2-1.5s2.2.7 2.5 1.8l1 3.2c.3.9-.4 1.5-1.3 1.5h-3.2c-.8 0-1.3-.6-1-1.4z" fill="#F2A497" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M13 16.5l-3 6.5M16.5 16.5l2.5 6.5M12 13l-3.5 2.5" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/>`);
+        case '🚐':
+          return wrap(`<rect x="3" y="8" width="22" height="12" rx="4.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><rect x="6.5" y="10.5" width="7" height="4.5" rx="1.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.6"/><rect x="15.5" y="10.5" width="6" height="4.5" rx="1.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.6"/><circle cx="8.5" cy="20.5" r="2.4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><circle cx="19.5" cy="20.5" r="2.4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/>`);
+        case '🚢':
+          return wrap(`<path d="M6 16l2-7h12l2 7" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M4 16h20l-2.5 6H6.5L4 16z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="12.5" r="1.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.5"/>`);
+        case '🏨':
+        case 'stay':
+          return wrap(`<path d="M4 13.5L14 5l10 8.5" fill="#D8B4E2" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="6.5" y="13" width="15" height="10.5" rx="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><path d="M11.5 23.5v-5a2.5 2.5 0 015 0v5" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.8"/><circle cx="14" cy="9.5" r="1.3" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.3"/>`);
+        case '⛩️':
+        case '景點':
+          return wrap(`<path d="M4 7.5c6 1.5 14 1.5 20 0" stroke="#F2A497" stroke-width="3.5" stroke-linecap="round"/><path d="M4 7.5c6 1.5 14 1.5 20 0M6.5 12h15" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/><path d="M9.5 8.5v15M18.5 8.5v15" stroke="#F2A497" stroke-width="3" stroke-linecap="round"/><path d="M9.5 8.5v15M18.5 8.5v15" stroke="#3E3A39" stroke-width="1.8" stroke-linecap="round"/>`);
+        case '🍽️':
+        case '美食':
+          return wrap(`<path d="M6 15h16a8 8 0 01-16 0z" fill="#F2A497" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M9 11c0-1.5 1-2 1-3.5M14 11c0-1.5 1-2 1-3.5M19 11c0-1.5 1-2 1-3.5" stroke="#3E3A39" stroke-width="1.8" stroke-linecap="round"/><path d="M10 23h8" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/>`);
+        case '🛍️':
+        case '逛街':
+          return wrap(`<rect x="6" y="10" width="16" height="13" rx="3.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><path d="M10 10V8a4 4 0 018 0v2" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="15.5" r="1" fill="#3E3A39"/><circle cx="17" cy="15.5" r="1" fill="#3E3A39"/><path d="M12.5 18c.8.8 2.2.8 3 0" stroke="#3E3A39" stroke-width="1.6" stroke-linecap="round"/>`);
+        case '✨':
+        case '點燈':
+          return wrap(`<path d="M14 4l2.2 6.8L23 13l-6.8 2.2L14 22l-2.2-6.8L5 13l6.8-2.2L14 4z" fill="#F6D27A" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="6.5" r="1.5" fill="#F2A497" stroke="#3E3A39" stroke-width="1.3"/>`);
+        case '👘':
+        case '體驗':
+          return wrap(`<circle cx="14" cy="15" r="8" fill="#F2A497" stroke="#3E3A39" stroke-width="2"/><circle cx="14" cy="12" r="4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.6"/><circle cx="12.5" cy="11.5" r=".9" fill="#3E3A39"/><circle cx="15.5" cy="11.5" r=".9" fill="#3E3A39"/><path d="M12 13.5c1 .8 3 .8 4 0" stroke="#3E3A39" stroke-width="1.4" stroke-linecap="round"/>`);
+        case '📌':
+        case '其他':
+          return wrap(`<circle cx="14" cy="11" r="5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/><path d="M14 16v8" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round"/>`);
+        case 'clock':
+          return wrap(`<circle cx="14" cy="14" r="9.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.1"/><path d="M14 9v5l3.5 2.5" stroke="#3E3A39" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`);
+        case 'timer':
+          return wrap(`<circle cx="14" cy="15" r="8.5" fill="#FFF7D6" stroke="#3E3A39" stroke-width="2"/><path d="M11 4.5h6M14 4.5v2M14 11.5v4l2.5 1.8" stroke="#3E3A39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`);
+        case 'pin':
+          return wrap(`<path d="M14 4.5a6.5 6.5 0 016.5 6.5c0 4.8-6.5 12.5-6.5 12.5S7.5 15.8 7.5 11A6.5 6.5 0 0114 4.5z" fill="#F2A497" stroke="#3E3A39" stroke-width="2"/><circle cx="14" cy="11" r="2.3" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.7"/>`);
+        case 'star':
+          return wrap(`<path d="M14 4.5l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L14 18.8l-5.6 2.9 1.1-6.2L5 11.1l6.2-.9L14 4.5z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/>`);
+        case 'ticket':
+          return wrap(`<path d="M4.5 9.5h19v3a2 2 0 000 4v3h-19v-3a2 2 0 000-4v-3z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><line x1="11" y1="10" x2="11" y2="19" stroke="#3E3A39" stroke-width="1.6" stroke-dasharray="2 2"/>`);
+        case 'yen':
+          return wrap(`<circle cx="14" cy="14" r="9.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><path d="M10.5 9.5L14 14l3.5-4.5M14 14v5.5M11 15.5h6M11 18h6" stroke="#3E3A39" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`);
+        default:
+          return wrap(`<circle cx="14" cy="14" r="7" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2"/>`);
+      }
+    }
 
     const CARD_ACCENTS = ['bg-[#F6D27A]/35', 'bg-[#A8D3E6]/35', 'bg-[#B9DAA5]/35', 'bg-[#F2A497]/30'];
 
@@ -824,7 +883,12 @@
         '🚐': { icon: '🚐', label: '包車', badgeBg: 'bg-[#F6D27A]/70' },
         '🚢': { icon: '🚢', label: '船班', badgeBg: 'bg-[#A8D3E6]/80' }
       };
-      return map[m] || map['🚆'];
+      const picked = map[m] || map['🚆'];
+      return {
+        ...picked,
+        svg: getEhonSvg(picked.icon, 'w-3.5 h-3.5'),
+        railSvg: getEhonSvg(picked.icon, 'w-4 h-4')
+      };
     }
 
     function loadLocalData() {
@@ -1331,7 +1395,7 @@
                 <div class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 ${isLast ? 'pb-0.5' : 'pb-2'}">
                   ${step.time ? `<span class="shrink-0 font-bold text-[#3E3A39]">${escapeHtml(step.time)}</span>` : ''}
                   <span class="min-w-0 flex-1 text-[#3E3A39]/90">${escapeHtml(step.label || '')}</span>
-                  ${step.duration ? `<span class="shrink-0 rounded-lg border border-[#3E3A39]/35 bg-[#F6D27A]/55 px-1.5 py-0.5 text-[10px] font-bold text-[#3E3A39]">⏱ ${escapeHtml(step.duration)}</span>` : ''}
+                  ${step.duration ? `<span class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#3E3A39]/35 bg-[#F6D27A]/55 px-1.5 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('timer', 'w-3 h-3')} ${escapeHtml(step.duration)}</span>` : ''}
                 </div>
               </div>
             `;
@@ -1343,18 +1407,18 @@
         <article class="${cardClass} p-2.5 sm:p-3 transition ${item.is_done ? 'opacity-65' : ''}">
           <div class="flex items-start justify-between gap-2">
             <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 cursor-pointer" data-action="toggle-card" data-id="${escapeHtml(item.id)}">
-              ${item.is_optional ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F2A497] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">💡 備選</span>' : ''}
-              <span class="rounded-xl border-2 border-[#3E3A39] ${modeMeta.badgeBg} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${escapeHtml(modeMeta.icon)} ${escapeHtml(modeMeta.label)}</span>
-              <span class="text-[11px] font-bold text-[#3E3A39]/80">🕒 ${escapeHtml(timeStr)}</span>
-              ${tMeta.duration ? `<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">⏱ ${escapeHtml(tMeta.duration)}</span>` : ''}
-              ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">🎫 ${escapeHtml(item.reservation_code)}</button>` : ''}
-              ${item.cost_note ? `<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">💴 ${escapeHtml(item.cost_note)}</span>` : ''}
+              ${item.is_optional ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F2A497] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">備選</span>' : ''}
+              <span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${modeMeta.badgeBg} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${modeMeta.svg}<span>${escapeHtml(modeMeta.label)}</span></span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3E3A39]/80">${getEhonSvg('clock', 'w-3.5 h-3.5')} ${escapeHtml(timeStr)}</span>
+              ${tMeta.duration ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('timer', 'w-3.5 h-3.5')} ${escapeHtml(tMeta.duration)}</span>` : ''}
+              ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">${getEhonSvg('ticket', 'w-3.5 h-3.5')} ${escapeHtml(item.reservation_code)}</button>` : ''}
+              ${item.cost_note ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('yen', 'w-3.5 h-3.5')} ${escapeHtml(item.cost_note)}</span>` : ''}
             </div>
 
             <div class="flex shrink-0 items-center gap-1.5">
               ${hasMapTarget ? `
                 <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="ehon-btn inline-flex items-center gap-1 rounded-full bg-[#B9DAA5] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39] hover:brightness-95">
-                  📍 地圖
+                  ${getEhonSvg('pin', 'w-3.5 h-3.5')} 地圖
                 </a>
               ` : ''}
               ${hasDetails ? `
@@ -1447,12 +1511,12 @@
         ? 'ehon-box-optional'
         : (isSub ? 'ehon-box-sub' : (isStay ? 'ehon-box-stay' : 'ehon-box bg-[#FFFCF6]'));
       const planBadge = item.is_optional
-        ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F2A497] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">💡 備選</span>'
+        ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F2A497] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">備選</span>'
         : (isSub
           ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#B9DAA5] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">↳ 子行程</span>'
           : (isStay
-            ? '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#D8B4E2] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">🏨 住宿點</span>'
-            : '<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">★ 主行程</span>'));
+            ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#D8B4E2] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('stay', 'w-3.5 h-3.5')} 住宿點</span>`
+            : `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('star', 'w-3.5 h-3.5')} 主行程</span>`));
 
       const hasDetails = Boolean(item.transit_info || item.notes || item.image_url || item.image || !isShareMode);
 
@@ -1462,15 +1526,15 @@
           <div class="flex items-start justify-between gap-2">
             <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 cursor-pointer" data-action="toggle-card" data-id="${escapeHtml(item.id)}">
               ${planBadge}
-              <span class="rounded-xl border-2 border-[#3E3A39] ${catColor} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${catIcon} ${escapeHtml(item.category || '景點')}</span>
-              <span class="text-[11px] font-bold text-[#3E3A39]/75">🕒 ${escapeHtml(timeStr)}</span>
-              ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">🎫 ${escapeHtml(item.reservation_code)}</button>` : ''}
-              ${item.cost_note ? `<span class="rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">💴 ${escapeHtml(item.cost_note)}</span>` : ''}
+              <span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${catColor} px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg(item.category || '景點', 'w-3.5 h-3.5')} ${escapeHtml(item.category || '景點')}</span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3E3A39]/75">${getEhonSvg('clock', 'w-3.5 h-3.5')} ${escapeHtml(timeStr)}</span>
+              ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">${getEhonSvg('ticket', 'w-3.5 h-3.5')} ${escapeHtml(item.reservation_code)}</button>` : ''}
+              ${item.cost_note ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('yen', 'w-3.5 h-3.5')} ${escapeHtml(item.cost_note)}</span>` : ''}
             </div>
 
             <div class="flex shrink-0 items-center gap-1.5">
               <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="ehon-btn inline-flex items-center gap-1 rounded-full bg-[#B9DAA5] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39] hover:brightness-95">
-                📍 地圖
+                ${getEhonSvg('pin', 'w-3.5 h-3.5')} 地圖
               </a>
               ${hasDetails ? `
                 <button type="button" data-action="toggle-card" data-id="${escapeHtml(item.id)}" class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#FFFCF6] text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40" title="展開或收合詳情">
@@ -1615,7 +1679,7 @@
                       <div class="h-5 border-l-2 border-dashed border-[#3E3A39]/35"></div>
                     </div>
                     <div ${isReadOnlyUI() ? '' : `data-action="edit-transit" data-id="${escapeHtml(parent.id)}"`} class="flex min-w-0 flex-1 items-start gap-2 rounded-2xl border-2 border-[#3E3A39]/25 bg-white/90 px-3 py-1.5 text-[11px] font-bold leading-snug text-[#3E3A39]/90 ${isReadOnlyUI() ? '' : 'cursor-pointer transition hover:border-[#3E3A39] hover:bg-[#F6D27A]/20'}">
-                      <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#3E3A39] bg-[#B9DAA5] text-[10px]">${escapeHtml(tMeta.mode || '🚆')}</span>
+                      <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#3E3A39] ${modeMeta.badgeBg}">${modeMeta.svg}</span>
                       <span class="min-w-0 flex-1">${escapeHtml(transitPillText)}</span>
                       ${isReadOnlyUI() ? '' : '<span class="shrink-0 text-[10px] text-[#3E3A39]/55" title="點擊編輯交通">✏️</span>'}
                     </div>
@@ -1627,7 +1691,7 @@
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
                       <div class="w-0.5 flex-1 border-l-2 border-dashed border-[#4E8CA8]/65"></div>
-                      <span class="my-0.5 flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[#3E3A39] ${modeMeta.badgeBg} text-[10px]">${escapeHtml(modeMeta.icon)}</span>
+                      <span class="my-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3E3A39] ${modeMeta.badgeBg}">${modeMeta.railSvg}</span>
                       <div class="w-0.5 flex-1 border-l-2 border-dashed border-[#4E8CA8]/65"></div>
                     </div>
                     ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
@@ -1636,7 +1700,7 @@
                   <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
-                      <span class="flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[#3E3A39] bg-[#D8B4E2] text-[10px]">🏨</span>
+                      <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3E3A39] bg-[#D8B4E2]">${getEhonSvg('stay', 'w-4 h-4')}</span>
                       <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : 'bg-[#D8B4E2]'}"></div>
                     </div>
                     ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
