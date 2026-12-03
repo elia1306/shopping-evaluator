@@ -79,7 +79,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.1</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.2</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -213,10 +213,6 @@
       <section aria-label="天數切換" class="ehon-box mb-5 flex flex-col gap-2.5 bg-[#FFFCF6] p-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-4">
         <div class="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0" id="day-tabs"></div>
         <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#3E3A39] bg-[#FFFCF6] px-2.5 py-1.5 text-xs font-bold">
-            <input id="toggle-hide-done" type="checkbox" class="accent-[#3E3A39]" />
-            <span>隱藏已完成</span>
-          </label>
           <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#3E3A39] bg-[#FFFCF6] px-2.5 py-1.5 text-xs font-bold">
             <input id="toggle-hide-optional" type="checkbox" class="accent-[#3E3A39]" />
             <span>隱藏備選</span>
@@ -953,7 +949,6 @@
       }
       activeTripId = tripId;
       filters = { day: 'all', hideDone: false, hideOptional: false };
-      document.getElementById('toggle-hide-done').checked = false;
       document.getElementById('toggle-hide-optional').checked = false;
       if (pushHistory) {
         const url = new URL(window.location.href);
@@ -1219,7 +1214,7 @@
 
             <div class="mt-5 flex items-center justify-between border-t-2 border-dashed border-[#3E3A39]/25 pt-3.5">
               <div class="text-xs font-bold text-[#3E3A39]/80">
-                共 ${items.length} 項・已完成 ${doneCount} 項
+                共 ${items.length} 項行程
               </div>
               <span class="ehon-btn inline-flex items-center gap-1 rounded-2xl bg-[#B9DAA5] px-3.5 py-1.5 text-xs font-bold text-[#3E3A39]">
                 查看行程 →
@@ -1450,14 +1445,18 @@
           </div>
 
           <div class="mt-2 cursor-pointer" data-action="toggle-card" data-id="${escapeHtml(item.id)}">
-            <h3 class="text-sm sm:text-base font-bold leading-snug text-[#3E3A39] ${item.is_done ? 'line-through' : ''}">${escapeHtml(item.title)}</h3>
             ${(tMeta.origin || tMeta.destination) ? `
-              <div class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#3E3A39]/30 bg-white/90 px-2.5 py-1 text-xs font-bold text-[#3E3A39]">
-                <span>${escapeHtml(tMeta.origin || '出發地')}</span>
-                <span class="text-[#3E3A39]/55">──▶</span>
-                <span>${escapeHtml(tMeta.destination || '目的地')}</span>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <div class="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#3E3A39]/30 bg-white/95 px-2.5 py-0.5 text-xs sm:text-sm font-bold text-[#3E3A39]">
+                  <span>${escapeHtml(tMeta.origin || '出發地')}</span>
+                  <span class="text-[#3E3A39]/55">──▶</span>
+                  <span>${escapeHtml(tMeta.destination || '目的地')}</span>
+                </div>
+                ${(item.title && item.title !== `${tMeta.origin} → ${tMeta.destination}`) ? `<h3 class="text-xs sm:text-sm font-bold leading-snug text-[#3E3A39]/85">${escapeHtml(item.title)}</h3>` : ''}
               </div>
-            ` : ''}
+            ` : `
+              <h3 class="text-sm sm:text-base font-bold leading-snug text-[#3E3A39]">${escapeHtml(item.title)}</h3>
+            `}
             ${(!tMeta.steps.length && tMeta.summary) ? `
               <p class="mt-1.5 text-xs leading-relaxed text-[#3E3A39]/80">${escapeHtml(tMeta.summary)}</p>
             ` : ''}
@@ -1496,16 +1495,10 @@
             ` : ''}
 
             ${isReadOnlyUI() ? '' : `
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1 text-[11px] font-bold">
-                  <input type="checkbox" data-action="toggle-done" data-id="${escapeHtml(item.id)}" ${item.is_done ? 'checked' : ''} class="accent-[#3E3A39]" />
-                  <span>${item.is_done ? '已完成' : '待進行'}</span>
-                </label>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button type="button" data-action="add-sub" data-id="${escapeHtml(item.id)}" data-day="${item.day_number || 1}" class="ehon-btn rounded-xl bg-[#A8D3E6]/70 px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:brightness-95">＋ 子行程</button>
-                  <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">編輯</button>
-                  <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F2A497]/50">刪除</button>
-                </div>
+              <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1">
+                <button type="button" data-action="add-sub" data-id="${escapeHtml(item.id)}" data-day="${item.day_number || 1}" class="ehon-btn rounded-xl bg-[#A8D3E6]/70 px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:brightness-95">＋ 子行程</button>
+                <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">編輯</button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F2A497]/50">刪除</button>
               </div>
             `}
           </div>
@@ -1607,16 +1600,10 @@
             ` : ''}
 
             ${isReadOnlyUI() ? '' : `
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1 text-[11px] font-bold">
-                  <input type="checkbox" data-action="toggle-done" data-id="${escapeHtml(item.id)}" ${item.is_done ? 'checked' : ''} class="accent-[#3E3A39]" />
-                  <span>${item.is_done ? '已完成' : '待進行'}</span>
-                </label>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${!isSub ? `<button type="button" data-action="add-sub" data-id="${escapeHtml(item.id)}" data-day="${item.day_number || 1}" class="ehon-btn rounded-xl bg-[#A8D3E6]/70 px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:brightness-95">＋ 子行程</button>` : ''}
-                  <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">編輯</button>
-                  <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F2A497]/50">刪除</button>
-                </div>
+              <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1">
+                ${!isSub ? `<button type="button" data-action="add-sub" data-id="${escapeHtml(item.id)}" data-day="${item.day_number || 1}" class="ehon-btn rounded-xl bg-[#A8D3E6]/70 px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:brightness-95">＋ 子行程</button>` : ''}
+                <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">編輯</button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold text-[#3E3A39] hover:bg-[#F2A497]/50">刪除</button>
               </div>
             `}
           </div>
@@ -2331,10 +2318,6 @@
         renderTimeline();
       });
 
-      document.getElementById('toggle-hide-done').addEventListener('change', e => {
-        filters.hideDone = e.target.checked;
-        renderTimeline();
-      });
       document.getElementById('toggle-hide-optional').addEventListener('change', e => {
         filters.hideOptional = e.target.checked;
         renderTimeline();
