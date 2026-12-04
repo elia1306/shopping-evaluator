@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.27</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.28</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -608,10 +608,31 @@
           <div class="font-bold">已登入帳號：</div>
           <div id="cloud-user-email" class="mt-0.5 break-all font-bold text-[#3E3A39]"></div>
         </div>
+        <div id="pending-local-merge-box" class="hidden rounded-2xl border-2 border-[#3E3A39] bg-[#FFF7D6] p-3 text-xs space-y-2">
+          <div class="font-bold text-[#3E3A39]" id="pending-local-merge-title">偵測到本機未上傳行程</div>
+          <p class="text-[11px] leading-relaxed text-[#3E3A39]/80">不會覆蓋雲端既有資料，也沒有包含預設的富士山範例行程。</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-merge-local-to-cloud" type="button" class="ehon-btn flex-1 rounded-xl bg-[#B9DAA5] px-3 py-1.5 text-xs font-bold text-[#3E3A39]">合併上傳至雲端</button>
+            <button id="btn-discard-pending-local" type="button" class="ehon-btn rounded-xl bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#3E3A39]">略過</button>
+          </div>
+        </div>
         <div class="flex gap-2">
           <button id="btn-cloud-refresh" type="button" class="ehon-btn flex-1 rounded-2xl bg-[#A8D3E6] py-2 text-xs font-bold">立即從雲端同步</button>
           <button id="btn-cloud-logout" type="button" class="ehon-btn rounded-2xl bg-[#F2A497] px-4 py-2 text-xs font-bold">登出</button>
         </div>
+      </div>
+
+      <div class="mt-4 border-t-2 border-dashed border-[#3E3A39]/25 pt-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#3E3A39]">行程備份與匯入（JSON）</span>
+          <span class="text-[11px] font-bold text-[#3E3A39]/60">不會覆蓋既有行程</span>
+        </div>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button id="btn-export-current-trip" type="button" class="ehon-btn hidden rounded-2xl bg-[#F6D27A] px-3 py-2 text-xs font-bold text-[#3E3A39]">匯出目前旅程</button>
+          <button id="btn-export-custom-trips" type="button" class="ehon-btn rounded-2xl bg-[#FFF7D6] px-3 py-2 text-xs font-bold text-[#3E3A39]">匯出全部自建行程</button>
+          <button id="btn-import-trips" type="button" class="ehon-btn rounded-2xl bg-[#B9DAA5] px-3 py-2 text-xs font-bold text-[#3E3A39] sm:col-span-2">匯入行程備份 (.json)</button>
+        </div>
+        <input id="input-import-trips" type="file" accept=".json,application/json" class="hidden" />
       </div>
     </div>
   </div>
@@ -1389,16 +1410,190 @@
       }
     }
 
+    const PENDING_LOCAL_KEY = 'ehon_trip_pending_local_v1';
+
+    function loadPendingLocalBackup() {
+      try {
+        const raw = localStorage.getItem(PENDING_LOCAL_KEY);
+        if (!raw) return { trips: [], items: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          trips: Array.isArray(parsed?.trips) ? parsed.trips : [],
+          items: Array.isArray(parsed?.items) ? parsed.items : []
+        };
+      } catch {
+        return { trips: [], items: [] };
+      }
+    }
+
+    function savePendingLocalBackup(payload) {
+      try {
+        if (!payload?.trips?.length) localStorage.removeItem(PENDING_LOCAL_KEY);
+        else localStorage.setItem(PENDING_LOCAL_KEY, JSON.stringify({ trips: payload.trips, items: payload.items || [] }));
+      } catch {}
+    }
+
+    function updateCloudModalBackupUI() {
+      const activeTrip = getActiveTrip();
+      const btnExportCurrent = document.getElementById('btn-export-current-trip');
+      const btnExportCustom = document.getElementById('btn-export-custom-trips');
+      if (btnExportCurrent) {
+        btnExportCurrent.classList.toggle('hidden', !activeTrip);
+        if (activeTrip) btnExportCurrent.textContent = `匯出目前旅程（${activeTrip.title || '未命名'}）`;
+      }
+      if (btnExportCustom) {
+        btnExportCustom.classList.toggle('sm:col-span-2', !activeTrip);
+      }
+      const pending = loadPendingLocalBackup();
+      const mergeBox = document.getElementById('pending-local-merge-box');
+      const mergeTitle = document.getElementById('pending-local-merge-title');
+      if (mergeBox) {
+        const hasPending = Boolean(currentUser && pending.trips.length > 0);
+        mergeBox.classList.toggle('hidden', !hasPending);
+        if (hasPending && mergeTitle) {
+          const names = pending.trips.map(t => t.title || '未命名').join('、');
+          mergeTitle.textContent = `偵測到 ${pending.trips.length} 份本機未上傳行程（${names}）`;
+        }
+      }
+    }
+
+    function downloadTripsJson(tripsToExport, itemsToExport, filename) {
+      const payload = {
+        format: 'ehon_trip_backup_v1',
+        exported_at: new Date().toISOString(),
+        trips: tripsToExport,
+        items: itemsToExport
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function insertTripAndItemsToCloud(tripObj, tripItems) {
+      const newTripId = crypto.randomUUID();
+      const tripPayload = {
+        id: newTripId,
+        user_id: currentUser.id,
+        title: tripObj.title || '匯入的旅程',
+        start_date: tripObj.start_date || null,
+        end_date: tripObj.end_date || null,
+        subtitle: tripObj.subtitle || '',
+        overview: tripObj.overview || { flights: [], hotels: [], tips: [] }
+      };
+      const { data: savedTrip, error: tErr } = await supabaseClient.from('trips').insert(tripPayload).select().single();
+      if (tErr) throw tErr;
+
+      const idMap = new Map();
+      for (const it of tripItems) {
+        idMap.set(it.id, crypto.randomUUID());
+      }
+      const parentsFirst = [...tripItems].sort((a, b) => (a.parent_id ? 1 : 0) - (b.parent_id ? 1 : 0));
+      const savedItems = [];
+      for (const it of parentsFirst) {
+        const mappedParent = it.parent_id ? (idMap.get(it.parent_id) || null) : null;
+        const cloned = {
+          ...it,
+          id: idMap.get(it.id) || crypto.randomUUID(),
+          trip_id: savedTrip.id,
+          parent_id: mappedParent,
+          image_path: null
+        };
+        const saved = await saveItemToCloud(cloned);
+        savedItems.push(saved);
+      }
+      return { savedTrip, savedItems };
+    }
+
+    async function importTripsFromPayload(rawPayload) {
+      let tripsIn = [];
+      let itemsIn = [];
+      if (Array.isArray(rawPayload?.trips)) {
+        tripsIn = rawPayload.trips;
+        itemsIn = Array.isArray(rawPayload.items) ? rawPayload.items : [];
+      } else if (rawPayload?.trip) {
+        tripsIn = [rawPayload.trip];
+        itemsIn = Array.isArray(rawPayload.items) ? rawPayload.items : [];
+      }
+      if (!tripsIn.length) {
+        showToast('檔案中沒有可匯入的旅程資料');
+        return;
+      }
+
+      let importedTripCount = 0;
+      let importedItemCount = 0;
+      let lastTripId = null;
+
+      for (const t of tripsIn) {
+        const tItems = itemsIn.filter(x => x.trip_id === t.id);
+        if (currentUser && supabaseClient) {
+          const { savedTrip, savedItems } = await insertTripAndItemsToCloud(t, tItems);
+          state.trips.push(savedTrip);
+          state.items.push(...savedItems);
+          lastTripId = savedTrip.id;
+          importedTripCount++;
+          importedItemCount += savedItems.length;
+        } else {
+          const newTripId = crypto.randomUUID();
+          const idMap = new Map();
+          tItems.forEach(it => idMap.set(it.id, crypto.randomUUID()));
+          const clonedTrip = { ...t, id: newTripId };
+          const clonedItems = tItems.map(it => ({
+            ...it,
+            id: idMap.get(it.id) || crypto.randomUUID(),
+            trip_id: newTripId,
+            parent_id: it.parent_id ? (idMap.get(it.parent_id) || null) : null
+          }));
+          state.trips.push(clonedTrip);
+          state.items.push(...clonedItems);
+          lastTripId = newTripId;
+          importedTripCount++;
+          importedItemCount += clonedItems.length;
+        }
+      }
+
+      saveLocalData();
+      if (importedTripCount === 1 && lastTripId) {
+        activeTripId = lastTripId;
+      }
+      renderView();
+      updateCloudModalBackupUI();
+      showToast(`已成功匯入 ${importedTripCount} 份旅程（共 ${importedItemCount} 項行程）！`);
+    }
+
     async function syncFromCloud() {
       if (!supabaseClient || !currentUser) return;
       updateSyncBadge('同步中...');
       try {
+        // Preserve any local-only custom trips (excluding default-fuji-2026) before cloud refresh
+        const localBefore = loadLocalData();
         const [{ data: tripsData, error: tErr }, { data: itemsData, error: iErr }] = await Promise.all([
           supabaseClient.from('trips').select('*').order('start_date', { ascending: true }),
           supabaseClient.from('trip_items').select('*').order('day_number', { ascending: true }).order('sort_order', { ascending: true })
         ]);
         if (tErr) throw tErr;
         if (iErr) throw iErr;
+
+        const cloudTripIds = new Set((tripsData || []).map(t => t.id));
+        const existingPending = loadPendingLocalBackup();
+        const localOnlyTrips = (localBefore.trips || []).filter(t => t.id !== 'default-fuji-2026' && !cloudTripIds.has(t.id));
+        if (localOnlyTrips.length > 0 && tripsData && tripsData.length > 0) {
+          const mergedPendingTrips = [...existingPending.trips];
+          const mergedPendingItems = [...existingPending.items];
+          for (const lt of localOnlyTrips) {
+            if (!mergedPendingTrips.some(p => p.id === lt.id)) {
+              mergedPendingTrips.push(lt);
+              mergedPendingItems.push(...(localBefore.items || []).filter(it => it.trip_id === lt.id));
+            }
+          }
+          savePendingLocalBackup({ trips: mergedPendingTrips, items: mergedPendingItems });
+          showToast(`偵測到 ${mergedPendingTrips.length} 份本機未上傳行程，已保留於「同步」視窗，不會被雲端覆蓋！`);
+        }
 
         if (tripsData && tripsData.length > 0) {
           state.trips = tripsData;
@@ -1410,6 +1605,7 @@
           renderView();
         }
         updateSyncBadge();
+        updateCloudModalBackupUI();
       } catch (err) {
         console.error(err);
         updateSyncBadge();
@@ -1522,7 +1718,7 @@
                   ${getEhonSvg('calendar', 'w-3.5 h-3.5')} ${daysCount} 天行程
                 </span>
                 ${isReadOnlyUI() ? '' : `
-                <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+                <div class="flex items-center gap-1.5">
                   <button type="button" data-trip-action="edit" data-trip-id="${escapeHtml(trip.id)}" title="編輯旅程" aria-label="編輯旅程" class="ehon-btn inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFCF6] hover:bg-[#F6D27A]/40">${getEhonSvg('edit_item', 'w-4 h-4')}</button>
                   <button type="button" data-trip-action="delete" data-trip-id="${escapeHtml(trip.id)}" title="刪除旅程" aria-label="刪除旅程" class="ehon-btn inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFCF6] hover:bg-[#F2A497]/50">${getEhonSvg('trash', 'w-4 h-4')}</button>
                 </div>
@@ -3746,6 +3942,7 @@
 
       // Cloud Modal
       document.getElementById('btn-cloud-sync').addEventListener('click', () => {
+        updateCloudModalBackupUI();
         const m = document.getElementById('cloud-modal');
         m.classList.remove('hidden'); m.classList.add('flex');
       });
@@ -3754,6 +3951,64 @@
         m.classList.add('hidden'); m.classList.remove('flex');
       });
       document.getElementById('btn-cloud-refresh').addEventListener('click', () => syncFromCloud());
+      document.getElementById('btn-export-current-trip')?.addEventListener('click', () => {
+        const trip = getActiveTrip();
+        if (!trip) { showToast('請先點進一個旅程再匯出'); return; }
+        const items = state.items.filter(x => x.trip_id === trip.id);
+        const safeName = (trip.title || 'trip').replace(/[\\/:*?"<>|]/g, '_');
+        downloadTripsJson([trip], items, `ehon-trip-${safeName}.json`);
+        showToast(`已匯出「${trip.title}」備份檔！`);
+      });
+      document.getElementById('btn-export-custom-trips')?.addEventListener('click', () => {
+        const customTrips = state.trips.filter(t => t.id !== 'default-fuji-2026');
+        if (!customTrips.length) {
+          showToast('目前沒有自建行程（預設富士山範例不列入匯出）');
+          return;
+        }
+        const tripIds = new Set(customTrips.map(t => t.id));
+        const customItems = state.items.filter(x => tripIds.has(x.trip_id));
+        const dayTag = new Date().toISOString().slice(0, 10);
+        downloadTripsJson(customTrips, customItems, `ehon-custom-trips-${dayTag}.json`);
+        showToast(`已匯出 ${customTrips.length} 份自建行程（不含富士山範例）！`);
+      });
+      document.getElementById('btn-import-trips')?.addEventListener('click', () => {
+        document.getElementById('input-import-trips')?.click();
+      });
+      document.getElementById('input-import-trips')?.addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          await importTripsFromPayload(parsed);
+        } catch (err) {
+          console.error(err);
+          showToast(`匯入失敗：${err.message || 'JSON 格式不正確'}`);
+        }
+      });
+      document.getElementById('btn-merge-local-to-cloud')?.addEventListener('click', async () => {
+        if (!currentUser || !supabaseClient) return;
+        const pending = loadPendingLocalBackup();
+        if (!pending.trips.length) return;
+        const btn = document.getElementById('btn-merge-local-to-cloud');
+        if (btn) btn.disabled = true;
+        try {
+          await importTripsFromPayload(pending);
+          savePendingLocalBackup({ trips: [], items: [] });
+          updateCloudModalBackupUI();
+        } catch (err) {
+          console.error(err);
+          showToast(`合併上傳失敗：${err.message || ''}`);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+      document.getElementById('btn-discard-pending-local')?.addEventListener('click', () => {
+        savePendingLocalBackup({ trips: [], items: [] });
+        updateCloudModalBackupUI();
+        showToast('已略過本機未上傳暫存');
+      });
       document.getElementById('btn-cloud-login').addEventListener('click', async () => {
         const email = document.getElementById('field-cloud-email').value.trim();
         if (!email) { showToast('請輸入電子郵件'); return; }
