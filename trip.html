@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.31</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.32</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1046,12 +1046,13 @@
     function formatReadableBlock(text, alwaysBullet = false) {
       const raw = String(text ?? '').trim();
       if (!raw) return '';
-      const normalized = raw
-        .replace(/\r\n/g, '\n')
-        .replace(/\s*[｜|]\s*/g, '\n')
-        .replace(/\s*；\s*/g, '\n')
-        .replace(/。(?=[^\s」』）)])/g, '。\n')
-        .replace(/([^\n])(\s*(?:周邊逛街|選項|流程|路線|必玩|必吃|提醒|注意|共 \d+ 個地點|沿途餐廳參考|晚餐後可逛|外拍路線|回程)：)/g, '$1\n$2');
+      const unified = raw.replace(/\r\n/g, '\n');
+      const normalized = unified.includes('\n')
+        ? unified
+        : unified
+            .replace(/\s*；\s*/g, '\n')
+            .replace(/。(?=[^\s」』）)])/g, '。\n')
+            .replace(/([^\n])(\s*(?:周邊逛街|選項|流程|路線|必玩|必吃|提醒|注意|共 \d+ 個地點|沿途餐廳參考|晚餐後可逛|外拍路線|回程)：)/g, '$1\n$2');
       const lines = normalized.split('\n').map(l => l.trim()).filter(Boolean);
       const renderLine = (str) => escapeHtml(str).replace(/🗣️|🗣|💬/g, getEhonSvg('reading', 'w-4 h-4 -mt-0.5'));
       if (lines.length <= 1 && !alwaysBullet) {
