@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.28</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.29</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -228,6 +228,13 @@
                 </div>
                 <input id="hotel-name-input" type="text" required placeholder="飯店名稱 *" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
                 <input id="hotel-address-input" type="text" placeholder="地址（選填，用於 Google Maps）" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
+                <div id="hotel-booking-codes-wrap" class="space-y-1.5 rounded-xl border border-[#3E3A39]/30 bg-[#FFF7EE]/80 p-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-[#3E3A39]">預約編號（選填，支援多筆訂單）</span>
+                    <button id="btn-add-hotel-code" type="button" class="rounded-lg border border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39] hover:brightness-95">＋ 新增訂單編號</button>
+                  </div>
+                  <div id="hotel-booking-codes-list" class="space-y-1.5"></div>
+                </div>
                 <input id="hotel-note-input" type="text" placeholder="備註（選填，如：Check-in 15:00）" class="w-full rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 outline-none" />
                 <div class="flex flex-wrap items-center gap-3 pt-0.5">
                   <label class="inline-flex cursor-pointer items-center gap-1.5 font-bold">
@@ -1161,6 +1168,27 @@
       return { flight_date, start_time, end_time, origin, destination };
     }
 
+    function parseBookingCodes(raw) {
+      const list = Array.isArray(raw) ? raw : [raw];
+      const out = [];
+      for (const entry of list) {
+        const parts = String(entry || '').split(/[,，、;；\/\n]+/);
+        for (const p of parts) {
+          const clean = p.trim();
+          if (clean && !out.includes(clean)) out.push(clean);
+        }
+      }
+      return out;
+    }
+
+    function renderBookingCodePills(raw) {
+      const codes = parseBookingCodes(raw);
+      if (!codes.length) return '';
+      return codes.map(code =>
+        `<button type="button" data-action="copy-code" data-code="${escapeHtml(code)}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39] hover:brightness-95" title="點擊複製預約碼">${getEhonSvg('ticket', 'w-3.5 h-3.5')} ${escapeHtml(code)}</button>`
+      ).join('');
+    }
+
     function normalizeAndSyncOverviewData(data) {
       let dirty = false;
       const items = data.items || [];
@@ -1178,13 +1206,36 @@
       for (const trip of (data.trips || [])) {
         const hotels = trip.overview?.hotels || [];
         for (const h of hotels) {
-          if (!h?.note || !h?.name) continue;
-          for (const it of items) {
-            if (it.trip_id === trip.id && it.category === '住宿' && it.title === h.name && !it.notes) {
-              if (!h.checkin_date || !it.item_date || (it.item_date >= h.checkin_date && (!h.checkout_date || it.item_date < h.checkout_date))) {
+          if (!h?.name) continue;
+          const hCodes = parseBookingCodes(h.booking_codes || h.reservation_code || '');
+          const matchedStays = items.filter(it =>
+            it.trip_id === trip.id &&
+            it.category === '住宿' &&
+            it.title === h.name &&
+            (!h.checkin_date || !it.item_date || (it.item_date >= h.checkin_date && (!h.checkout_date || it.item_date < h.checkout_date)))
+          );
+          if (h.note) {
+            for (const it of matchedStays) {
+              if (!it.notes) {
                 it.notes = h.note;
                 dirty = true;
               }
+            }
+          }
+          if (hCodes.length) {
+            const joined = hCodes.join(', ');
+            for (const it of matchedStays) {
+              if (!it.reservation_code) {
+                it.reservation_code = joined;
+                dirty = true;
+              }
+            }
+          } else {
+            const fromStays = parseBookingCodes(matchedStays.map(it => it.reservation_code || ''));
+            if (fromStays.length) {
+              h.booking_codes = fromStays;
+              h.reservation_code = fromStays.join(', ');
+              dirty = true;
             }
           }
         }
@@ -1830,6 +1881,7 @@
               </div>
             </div>
             ${h.address ? `<div class="mt-0.5 text-[#3E3A39]/80">${escapeHtml(h.address)}</div>` : ''}
+            ${parseBookingCodes(h.booking_codes || h.reservation_code || '').length ? `<div class="mt-1.5 flex flex-wrap items-center gap-1.5">${renderBookingCodePills(h.booking_codes || h.reservation_code)}</div>` : ''}
             ${h.note ? `<div class="mt-1 text-[#3E3A39]/85">${formatReadableBlock(h.note)}</div>` : ''}
           </div>
         `).join('')
@@ -1973,7 +2025,7 @@
               <span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${modeMeta.badgeBg} px-2.5 py-0.5 text-xs font-bold text-[#3E3A39]">${modeMeta.badgeSvg}<span>${escapeHtml(modeMeta.label)}</span></span>
               <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3E3A39]/80">${getEhonSvg('clock', 'w-3.5 h-3.5')} ${escapeHtml(timeStr)}</span>
               ${tMeta.duration ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A] px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('timer', 'w-3.5 h-3.5')} ${escapeHtml(tMeta.duration)}</span>` : ''}
-              ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">${getEhonSvg('ticket', 'w-3.5 h-3.5')} ${escapeHtml(item.reservation_code)}</button>` : ''}
+              ${renderBookingCodePills(item.reservation_code)}
               ${item.cost_note ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('yen', 'w-3.5 h-3.5')} ${escapeHtml(item.cost_note)}</span>` : ''}
             </div>
 
@@ -2104,7 +2156,7 @@
               ${isStay ? `<h3 class="text-sm sm:text-base font-bold leading-snug text-[#3E3A39]">${escapeHtml(item.title)}</h3>` : ''}
               ${catBadgeHtml}
               ${isStay ? '' : `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3E3A39]/75">${getEhonSvg('clock', 'w-3.5 h-3.5')} ${escapeHtml(timeStr)}</span>`}
-              ${item.reservation_code ? `<button type="button" data-action="copy-code" data-code="${escapeHtml(item.reservation_code)}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F2A497]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]" title="點擊複製預約碼">${getEhonSvg('ticket', 'w-3.5 h-3.5')} ${escapeHtml(item.reservation_code)}</button>` : ''}
+              ${renderBookingCodePills(item.reservation_code)}
               ${item.cost_note ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] bg-[#F6D27A]/50 px-2 py-0.5 text-[10px] font-bold text-[#3E3A39]">${getEhonSvg('yen', 'w-3.5 h-3.5')} ${escapeHtml(item.cost_note)}</span>` : ''}
             </div>
 
@@ -3147,10 +3199,12 @@
             x.title === itemData.title
           );
           if (existingItem) {
-            if (itemData.notes !== undefined && existingItem.notes !== itemData.notes ||
-                itemData.address !== undefined && existingItem.address !== itemData.address) {
+            if ((itemData.notes !== undefined && existingItem.notes !== itemData.notes) ||
+                (itemData.address !== undefined && existingItem.address !== itemData.address) ||
+                (itemData.reservation_code !== undefined && existingItem.reservation_code !== itemData.reservation_code)) {
               existingItem.notes = itemData.notes ?? existingItem.notes;
               existingItem.address = itemData.address ?? existingItem.address;
+              existingItem.reservation_code = itemData.reservation_code ?? existingItem.reservation_code;
               if (currentUser) await saveItemToCloud(existingItem);
               addedCount++;
             }
@@ -3177,6 +3231,7 @@
           addedCount++;
         };
 
+        const hotelCodesStr = parseBookingCodes(h.booking_codes || h.reservation_code || '').join(', ');
         for (let k = 0; k < nights; k++) {
           const nightMs = inMs + k * 86400000;
           const nightIso = toIso(nightMs);
@@ -3190,6 +3245,7 @@
             title: h.name,
             location_name: h.name,
             address: h.address || '',
+            reservation_code: hotelCodesStr,
             notes: h.note || ''
           });
           if (h.has_dinner) {
@@ -3224,6 +3280,23 @@
         return addedCount;
       };
 
+      const renderHotelBookingCodeInputs = (codes = []) => {
+        const listEl = document.getElementById('hotel-booking-codes-list');
+        if (!listEl) return;
+        const rows = codes.length ? codes : [''];
+        listEl.innerHTML = rows.map((code, i) => `
+          <div class="hotel-code-row flex items-center gap-1.5">
+            <input type="text" class="hotel-code-input min-w-0 flex-1 rounded-xl border-2 border-[#3E3A39] bg-white px-2.5 py-1.5 text-xs outline-none" value="${escapeHtml(code)}" placeholder="訂單 #${i + 1} 預約編號（例：6494618）" />
+            <button type="button" data-action="remove-hotel-code" title="刪除此筆編號" class="rounded-lg border border-[#3E3A39]/50 bg-[#FFFCF6] px-2 py-1 text-[11px] font-bold text-[#3E3A39] hover:bg-[#F2A497]/50">✕</button>
+          </div>
+        `).join('');
+      };
+
+      const collectHotelBookingCodes = () => {
+        const vals = Array.from(document.querySelectorAll('#hotel-booking-codes-list .hotel-code-input')).map(el => el.value);
+        return parseBookingCodes(vals);
+      };
+
       const openHotelEditor = (idx = -1) => {
         const trip = getActiveTrip();
         if (!trip) return;
@@ -3234,6 +3307,7 @@
         document.getElementById('hotel-checkout-input').value = h?.checkout_date ? formatIsoToYyyymmdd(h.checkout_date) : '';
         document.getElementById('hotel-name-input').value = h?.name || '';
         document.getElementById('hotel-address-input').value = h?.address || '';
+        renderHotelBookingCodeInputs(parseBookingCodes(h?.booking_codes || h?.reservation_code || ''));
         document.getElementById('hotel-note-input').value = h?.note || '';
         document.getElementById('hotel-dinner-input').checked = Boolean(h?.has_dinner);
         document.getElementById('hotel-breakfast-input').checked = Boolean(h?.has_breakfast);
@@ -3266,6 +3340,25 @@
       });
 
       document.getElementById('btn-add-hotel').addEventListener('click', () => openHotelEditor(-1));
+      document.getElementById('btn-add-hotel-code')?.addEventListener('click', () => {
+        const current = Array.from(document.querySelectorAll('#hotel-booking-codes-list .hotel-code-input')).map(el => el.value);
+        current.push('');
+        renderHotelBookingCodeInputs(current);
+        const inputs = document.querySelectorAll('#hotel-booking-codes-list .hotel-code-input');
+        inputs[inputs.length - 1]?.focus();
+      });
+      document.getElementById('hotel-booking-codes-list')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="remove-hotel-code"]');
+        if (!btn) return;
+        const row = btn.closest('.hotel-code-row');
+        const rows = Array.from(document.querySelectorAll('#hotel-booking-codes-list .hotel-code-row'));
+        if (rows.length <= 1) {
+          const inp = row?.querySelector('.hotel-code-input');
+          if (inp) inp.value = '';
+          return;
+        }
+        row?.remove();
+      });
       document.getElementById('btn-cancel-hotel').addEventListener('click', () => {
         document.getElementById('hotel-editor').classList.add('hidden');
       });
@@ -3288,6 +3381,7 @@
         const nights = Math.max(1, Math.round((outMs - inMs) / 86400000));
         const fmtMd = (iso) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
         const idx = Number(document.getElementById('hotel-edit-idx').value);
+        const bookingCodes = collectHotelBookingCodes();
         const entry = {
           dates: `${fmtMd(checkinIso)}–${fmtMd(checkoutIso)} (${nights}晚)`,
           checkin_date: checkinIso,
@@ -3296,6 +3390,8 @@
           has_breakfast: document.getElementById('hotel-breakfast-input').checked,
           name: document.getElementById('hotel-name-input').value.trim(),
           address: document.getElementById('hotel-address-input').value.trim(),
+          booking_codes: bookingCodes,
+          reservation_code: bookingCodes.join(', '),
           note: document.getElementById('hotel-note-input').value.trim()
         };
         const hotels = [...(trip.overview?.hotels || [])];
@@ -3312,6 +3408,15 @@
         }
       });
       document.getElementById('overview-hotels').addEventListener('click', async e => {
+        const copyBtn = e.target.closest('[data-action="copy-code"]');
+        if (copyBtn) {
+          const code = copyBtn.dataset.code || '';
+          if (code) {
+            navigator.clipboard?.writeText(code).catch(() => {});
+            showToast(`已複製預約碼：${code}`);
+          }
+          return;
+        }
         const btn = e.target.closest('[data-hotel-action]');
         if (!btn) return;
         const trip = getActiveTrip();
