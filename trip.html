@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.34</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.35</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -411,7 +411,7 @@
             <div>
               <span class="mb-1.5 block font-bold">交通方式（點擊選擇）</span>
               <input id="field-transit-mode" type="hidden" value="🚆" />
-              <div id="transit-mode-buttons" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div id="transit-mode-buttons" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <button type="button" data-transit-mode="✈️" class="transit-mode-btn ehon-btn flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-xs font-bold text-[#3E3A39]">
                   <svg class="h-5 w-5 shrink-0" viewBox="0 0 28 28" fill="none"><path d="M5 17c-1.2 0-2-.9-2-2 0-1.2.9-2 2-2h5l5-7h3l-2.5 7H21l2.2-2.5H25l-1.2 4 1.2 3.5h-1.8L21 16h-5.5l2.5 6h-3l-5-5H5z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="14.5" r="1.1" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.2"/><circle cx="15" cy="14.5" r="1.1" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.2"/></svg>
                   <span>飛機</span>
@@ -423,6 +423,10 @@
                 <button type="button" data-transit-mode="🚌" class="transit-mode-btn ehon-btn flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-xs font-bold text-[#3E3A39]">
                   <svg class="h-5 w-5 shrink-0" viewBox="0 0 28 28" fill="none"><rect x="4" y="6" width="20" height="14" rx="5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><rect x="7" y="9" width="6" height="5" rx="1.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.6"/><rect x="15" y="9" width="6" height="5" rx="1.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.6"/><circle cx="9.5" cy="20.5" r="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><circle cx="18.5" cy="20.5" r="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/></svg>
                   <span>公車</span>
+                </button>
+                <button type="button" data-transit-mode="🚐" class="transit-mode-btn ehon-btn flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-xs font-bold text-[#3E3A39]">
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 28 28" fill="none"><rect x="3" y="8" width="22" height="12" rx="4.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><rect x="6.5" y="10.5" width="7" height="4.5" rx="1.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.6"/><rect x="15.5" y="10.5" width="6" height="4.5" rx="1.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.6"/><circle cx="8.5" cy="20.5" r="2.4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><circle cx="19.5" cy="20.5" r="2.4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/></svg>
+                  <span>計程車／包車</span>
                 </button>
                 <button type="button" data-transit-mode="🚶" class="transit-mode-btn ehon-btn flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-xs font-bold text-[#3E3A39]">
                   <svg class="h-5 w-5 shrink-0" viewBox="0 0 28 28" fill="none"><circle cx="14.5" cy="6.5" r="3" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><path d="M12.5 11.5c0-1 .8-1.5 2-1.5s2.2.7 2.5 1.8l1 3.2c.3.9-.4 1.5-1.3 1.5h-3.2c-.8 0-1.3-.6-1-1.4z" fill="#F2A497" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M13 16.5l-3 6.5M16.5 16.5l2.5 6.5M12 13l-3.5 2.5" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/></svg>
@@ -1133,7 +1137,7 @@
         '🚆': { icon: '🚆', label: '鐵路', badgeBg: 'bg-[#B9DAA5]/80' },
         '🚌': { icon: '🚌', label: '公車', badgeBg: 'bg-[#F6D27A]/85' },
         '🚶': { icon: '🚶', label: '步行', badgeBg: 'bg-[#F2A497]/75' },
-        '🚐': { icon: '🚐', label: '包車', badgeBg: 'bg-[#F6D27A]/70' },
+        '🚐': { icon: '🚐', label: '計程車／包車', badgeBg: 'bg-[#F6D27A]/70' },
         '🚢': { icon: '🚢', label: '船班', badgeBg: 'bg-[#A8D3E6]/80' }
       };
       const picked = map[m] || map['🚆'];
