@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.32</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.33</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1998,8 +1998,16 @@
       const timeStr = item.start_time
         ? (item.end_time ? `${item.start_time} → ${isFlight ? '' : '預計 '}${item.end_time}` : item.start_time)
         : (item.end_time ? `預計抵達 ${item.end_time}` : '彈性時間');
-      const hasMapTarget = Boolean(item.google_maps_url || item.location_name || item.address);
-      const mapsUrl = buildMapsUrl(item);
+      const hasRouteEndpoints = !isFlight && Boolean(tMeta.origin && tMeta.destination);
+      const hasMapTarget = Boolean(item.google_maps_url || item.location_name || item.address || hasRouteEndpoints || (!isFlight && tMeta.destination));
+      const transitTravelMode = modeMeta.icon === '🚶' ? 'walking' : (modeMeta.icon === '🚐' ? 'driving' : 'transit');
+      const mapsUrl = item.google_maps_url
+        ? item.google_maps_url
+        : (hasRouteEndpoints
+          ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(tMeta.origin)}&destination=${encodeURIComponent(tMeta.destination)}&travelmode=${transitTravelMode}`
+          : (item.location_name || item.address
+            ? buildMapsUrl(item)
+            : (tMeta.destination ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tMeta.destination)}` : 'https://www.google.com/maps')));
       const isCardOpen = expandedCardIds.has(item.id);
       const cardClass = item.is_optional ? 'ehon-box-optional' : 'ehon-box-transit';
       const hasDetails = Boolean(tMeta.summary || item.notes || item.image_url || item.image || !isShareMode);
