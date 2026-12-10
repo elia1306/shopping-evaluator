@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.8</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.9</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -385,7 +385,9 @@
               <option value="夕食" hidden>夕食</option>
               <option value="點心" hidden>點心</option>
               <option value="飯店朝食" hidden>飯店朝食</option>
+              <option value="飯店昼食" hidden>飯店昼食</option>
               <option value="飯店夕食" hidden>飯店夕食</option>
+              <option value="飯店點心" hidden>飯店點心</option>
               <option value="飯店早餐" hidden>飯店早餐</option>
               <option value="飯店晚餐" hidden>飯店晚餐</option>
               <option value="逛街">逛街</option>
@@ -407,6 +409,10 @@
             <span class="text-[11px] font-bold text-[#3E3A39]/65">朝食 / 昼食 / 夕食 / 點心</span>
           </div>
           <div id="food-meal-buttons" class="grid grid-cols-4 gap-2"></div>
+          <label class="mt-2.5 flex cursor-pointer items-center gap-2 rounded-xl border border-[#3E3A39]/30 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#3E3A39]">
+            <input id="field-food-hotel" type="checkbox" class="h-4 w-4 accent-[#3E3A39]" />
+            <span>飯店內用餐（含餐／飯店餐廳・依餐別切換飯店餐盤圖示）</span>
+          </label>
         </div>
 
         <div>
@@ -751,7 +757,9 @@
       '夕食': 'bg-[#F5B090]',
       '點心': 'bg-[#F7C5CC]',
       '飯店朝食': 'bg-[#F6D27A]',
+      '飯店昼食': 'bg-[#B9DAA5]',
       '飯店夕食': 'bg-[#F5B090]',
+      '飯店點心': 'bg-[#F7C5CC]',
       '飯店早餐': 'bg-[#F6D27A]',
       '飯店晚餐': 'bg-[#F5B090]',
       '逛街': 'bg-[#F6D27A]/70',
@@ -760,7 +768,7 @@
       '其他': 'bg-[#FFFCF6]'
     };
 
-    const FOOD_CATEGORIES = new Set(['美食', '朝食', '昼食', '夕食', '點心', '飯店朝食', '飯店夕食', '飯店早餐', '飯店晚餐']);
+    const FOOD_CATEGORIES = new Set(['美食', '朝食', '昼食', '夕食', '點心', '飯店朝食', '飯店昼食', '飯店夕食', '飯店點心', '飯店早餐', '飯店晚餐']);
     const FOOD_MEAL_OPTIONS = [
       { key: '朝食', label: '朝食', badgeBg: 'bg-[#F6D27A]', railBarBg: 'bg-[#F6D27A]/90' },
       { key: '昼食', label: '昼食', badgeBg: 'bg-[#F2A497]', railBarBg: 'bg-[#F2A497]/90' },
@@ -775,14 +783,14 @@
     function getFoodMeta(category, title = '', startTime = '') {
       const cat = String(category || '').trim();
       const t = String(title || '').trim();
-      const isHotelMeal = cat === '飯店朝食' || cat === '飯店早餐' || cat === '飯店夕食' || cat === '飯店晚餐'
-        || ((cat === '美食' || cat === '朝食' || cat === '夕食') && /^飯店(早餐|晚餐|朝食|夕食)/.test(t));
+      const isHotelMeal = cat === '飯店朝食' || cat === '飯店昼食' || cat === '飯店夕食' || cat === '飯店點心' || cat === '飯店早餐' || cat === '飯店晚餐'
+        || ((cat === '美食' || cat === '朝食' || cat === '昼食' || cat === '夕食' || cat === '點心') && /^飯店(早餐|午餐|晚餐|點心|下午茶|朝食|昼食|夕食)/.test(t));
       let mealKey = '';
 
       if (cat === '朝食' || cat === '飯店朝食' || cat === '飯店早餐') mealKey = '朝食';
-      else if (cat === '昼食') mealKey = '昼食';
+      else if (cat === '昼食' || cat === '飯店昼食') mealKey = '昼食';
       else if (cat === '夕食' || cat === '飯店夕食' || cat === '飯店晚餐') mealKey = '夕食';
-      else if (cat === '點心') mealKey = '點心';
+      else if (cat === '點心' || cat === '飯店點心') mealKey = '點心';
       else if (cat === '美食') {
         if (/朝食|早餐|飯店早餐/.test(t)) mealKey = '朝食';
         else if (/昼食|午餐/.test(t)) mealKey = '昼食';
@@ -804,9 +812,7 @@
 
       const opt = FOOD_MEAL_OPTIONS.find(o => o.key === mealKey) || FOOD_MEAL_OPTIONS[1];
       const label = isHotelMeal ? '飯店' : opt.label;
-      const iconKey = isHotelMeal
-        ? (mealKey === '朝食' ? '飯店朝食' : '飯店夕食')
-        : opt.key;
+      const iconKey = isHotelMeal ? `飯店${opt.key}` : opt.key;
       return {
         isFood: isFoodCategory(cat),
         isHotelMeal,
@@ -863,6 +869,10 @@
           return wrap(`<path d="M4.5 17.5c0-3.8 4.2-5 9.5-5s9.5 1.2 9.5 5c0 4-3 6-9.5 6s-9.5-2-9.5-6z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.1" stroke-linejoin="round"/><path d="M3.3 14.2c0-4.8 4.6-7.6 10.7-7.6s10.7 2.8 10.7 7.6c0 2-2.4 2.7-4.8 1.7-2.2-.9-3.9-1.2-5.9-1.2s-3.7.3-5.9 1.2c-2.4 1-4.8.3-4.8-1.7z" fill="#F28C7D" stroke="#3E3A39" stroke-width="2.1" stroke-linejoin="round"/><path d="M8.5 9.2q1.8 1.8 1.3 4M13.6 8q1.8 2 1.3 4.3M18.6 9q1.5 1.6 1.1 3.7" stroke="#FFF4EB" stroke-width="1.6" stroke-linecap="round"/><circle cx="10.6" cy="19.1" r="1.1" fill="#3E3A39"/><circle cx="17.4" cy="19.1" r="1.1" fill="#3E3A39"/><circle cx="8.4" cy="20.4" r="1.2" fill="#F2A497"/><circle cx="19.6" cy="20.4" r="1.2" fill="#F2A497"/><path d="M12.7 20.1q1.3 1.1 2.6 0" stroke="#3E3A39" stroke-width="1.5" stroke-linecap="round"/>`);
         case '夕食':
           return wrap(`<path d="M14 2.3v2.5M10.4 3.5l1.4 1.8M17.6 3.5l-1.4 1.8" stroke="#E35B48" stroke-width="1.9" stroke-linecap="round"/><g transform="rotate(-14 9 17)"><path d="M4.5 13.5h-1.8c-1 0-1.6.7-1.6 1.8v2.4c0 1.1.6 1.8 1.6 1.8h1.8" stroke="#3E3A39" stroke-width="1.8" stroke-linecap="round"/><rect x="4.5" y="10.5" width="8.5" height="12.5" rx="2.2" fill="#F6C358" stroke="#3E3A39" stroke-width="1.9"/><path d="M4 11c0-1.6 1.4-2.6 2.8-2.2.8-.9 2.4-.9 3.4 0 1.4-.4 3 .6 3 2.2v1.6c-1 .6-2 .4-2.8-.2-.8.7-2.2.7-3 0-.9.6-2.4.7-3.4-.1V11z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.3 15.2v4.5M10.2 15.2v4.5" stroke="#FFF4D2" stroke-width="1.4" stroke-linecap="round"/></g><g transform="rotate(14 19 17)"><path d="M23.5 13.5h1.8c1 0 1.6.7 1.6 1.8v2.4c0 1.1-.6 1.8-1.6 1.8h-1.8" stroke="#3E3A39" stroke-width="1.8" stroke-linecap="round"/><rect x="15" y="10.5" width="8.5" height="12.5" rx="2.2" fill="#F6C358" stroke="#3E3A39" stroke-width="1.9"/><path d="M14.8 11c0-1.6 1.4-2.6 2.8-2.2.8-.9 2.4-.9 3.4 0 1.4-.4 3 .6 3 2.2v1.6c-1 .6-2 .4-2.8-.2-.8.7-2.2.7-3 0-.9.6-2.4.7-3.4-.1V11z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.7" stroke-linejoin="round"/><path d="M17.8 15.2v4.5M20.7 15.2v4.5" stroke="#FFF4D2" stroke-width="1.4" stroke-linecap="round"/></g>`);
+        case '飯店昼食':
+          return wrap(`<path d="M19.5 3.6c2.5-.2 4.3 1.4 4.1 3.9-2.5.2-4.3-1.4-4.1-3.9z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="1.6" stroke-linejoin="round"/><path d="M19.8 7.2l-1.5 1.8" stroke="#3E3A39" stroke-width="1.5" stroke-linecap="round"/><circle cx="13.5" cy="11.4" r="1.5" fill="#B9DAA5" stroke="#3E3A39" stroke-width="1.7"/><path d="M5.2 20.8a8.3 8.3 0 0116.6 0H5.2z" fill="#E8EEF2" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 17.2a5.5 5.5 0 015-3.2" stroke="#FFFCF6" stroke-width="1.8" stroke-linecap="round"/><path d="M3.2 21.2h20.6l-1.2 2.4H4.4l-1.2-2.4z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.9" stroke-linejoin="round"/>`);
+        case '飯店點心':
+          return wrap(`<circle cx="20.4" cy="7.6" r="2.6" fill="#E35B48" stroke="#3E3A39" stroke-width="1.6"/><path d="M20.4 5c.6-1.3 1.7-2 2.9-2" stroke="#5B9A5D" stroke-width="1.7" stroke-linecap="round"/><circle cx="13.5" cy="11.4" r="1.5" fill="#F7C5CC" stroke="#3E3A39" stroke-width="1.7"/><path d="M5.2 20.8a8.3 8.3 0 0116.6 0H5.2z" fill="#E8EEF2" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 17.2a5.5 5.5 0 015-3.2" stroke="#FFFCF6" stroke-width="1.8" stroke-linecap="round"/><path d="M3.2 21.2h20.6l-1.2 2.4H4.4l-1.2-2.4z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.9" stroke-linejoin="round"/>`);
         case '飯店夕食':
         case '飯店晚餐':
           return wrap(`<path d="M21.8 4.1a4 4 0 102.6 6.2 3.2 3.2 0 01-2.6-6.2z" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.6" stroke-linejoin="round"/><circle cx="17.2" cy="5.5" r="1.1" fill="#F2A497"/><circle cx="13.5" cy="11.4" r="1.5" fill="#F2A497" stroke="#3E3A39" stroke-width="1.7"/><path d="M5.2 20.8a8.3 8.3 0 0116.6 0H5.2z" fill="#E8EEF2" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 17.2a5.5 5.5 0 015-3.2" stroke="#FFFCF6" stroke-width="1.8" stroke-linecap="round"/><path d="M3.2 21.2h20.6l-1.2 2.4H4.4l-1.2-2.4z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.9" stroke-linejoin="round"/>`);
@@ -2872,12 +2882,17 @@
       if (!show) return;
       const titleVal = document.getElementById('field-title')?.value || '';
       const timeVal = document.getElementById('field-start-time')?.value || '';
-      const activeKey = cat === '美食' ? getFoodMeta(cat, titleVal, timeVal).mealKey : getFoodMeta(cat).mealKey;
+      const meta = cat === '美食' ? getFoodMeta(cat, titleVal, timeVal) : getFoodMeta(cat, titleVal, timeVal);
+      const activeKey = meta.mealKey;
+      const hotelCb = document.getElementById('field-food-hotel');
+      if (hotelCb) hotelCb.checked = Boolean(meta.isHotelMeal);
+      const useHotel = Boolean(hotelCb?.checked);
       box.innerHTML = FOOD_MEAL_OPTIONS.map(opt => {
         const active = opt.key === activeKey;
+        const previewIconKey = useHotel ? `飯店${opt.key}` : (opt.iconKey || opt.key);
         return `
           <button type="button" data-meal-key="${opt.key}" class="food-meal-btn flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-[#3E3A39] px-2 py-2 text-xs font-bold text-[#3E3A39] transition ${active ? `${opt.badgeBg} shadow-[0_2px_0_#3E3A39]` : 'bg-white hover:bg-[#FFF7D6]'}">
-            ${getEhonSvg(opt.iconKey || opt.key, 'w-7 h-7')}
+            ${getEhonSvg(previewIconKey, 'w-7 h-7')}
             <span>${opt.label}</span>
           </button>
         `;
@@ -4073,10 +4088,20 @@
         if (!btn) return;
         const key = btn.dataset.mealKey;
         const catEl = document.getElementById('field-category');
+        const isHotel = Boolean(document.getElementById('field-food-hotel')?.checked);
         if (catEl && key) {
-          catEl.value = key;
+          catEl.value = isHotel ? `飯店${key}` : key;
           renderFoodMealButtons();
         }
+      });
+      document.getElementById('field-food-hotel')?.addEventListener('change', e => {
+        const catEl = document.getElementById('field-category');
+        if (!catEl || !isFoodCategory(catEl.value)) return;
+        const titleVal = document.getElementById('field-title')?.value || '';
+        const timeVal = document.getElementById('field-start-time')?.value || '';
+        const mealKey = getFoodMeta(catEl.value, titleVal, timeVal).mealKey || '昼食';
+        catEl.value = e.target.checked ? `飯店${mealKey}` : mealKey;
+        renderFoodMealButtons();
       });
       document.getElementById('btn-add-transit-step').addEventListener('click', () => {
         const steps = collectModalTransitSteps(true);
