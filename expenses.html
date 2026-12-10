@@ -569,6 +569,13 @@
         }
       }
       if (changed) writeSignedUrlCache(cache);
+      if ('caches' in window) {
+        caches.open('ehon-supabase-img-v1').then((c) => c.keys().then((ks) => {
+          for (const k of ks) {
+            if (paths.some((p) => p && k.url.includes(p))) c.delete(k).catch(() => {});
+          }
+        })).catch(() => {});
+      }
     }
 
     async function getCachedSignedUrls(paths) {
@@ -813,12 +820,17 @@
         await loadSharedExpenses(shareToken);
         return;
       }
+      let lastSyncedUserId = null;
       supabaseClient.auth.onAuthStateChange((event, session) => {
+        const prevUserId = currentUser?.id || null;
         currentUser = session?.user || null;
+        const nextUserId = currentUser?.id || null;
         updateSyncBadge();
-        if (currentUser && event !== 'INITIAL_SESSION') {
+        if (event === 'SIGNED_IN' && nextUserId && nextUserId !== lastSyncedUserId) {
+          lastSyncedUserId = nextUserId;
           setTimeout(() => syncFromCloud(), 0);
-        } else if (!currentUser && event !== 'INITIAL_SESSION') {
+        } else if (event === 'SIGNED_OUT' || (!nextUserId && prevUserId)) {
+          lastSyncedUserId = null;
           trips = loadLocalTrips();
           expenses = loadLocalExpenses();
           if (!trips.some(t => t.id === activeTripId)) activeTripId = trips[0]?.id || '';
@@ -827,6 +839,7 @@
       });
       const { data } = await supabaseClient.auth.getSession();
       currentUser = data?.session?.user || null;
+      lastSyncedUserId = currentUser?.id || null;
       updateSyncBadge();
       if (currentUser) await syncFromCloud();
     }
@@ -1765,6 +1778,7 @@
               receiptPath = `${currentUser.id}/receipts/${expId}/original.jpg`;
               const { error: upErr } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(receiptPath, blob, {
                 upsert: true,
+                cacheControl: '2592000',
                 contentType: blob.type || 'image/jpeg'
               });
               if (upErr) throw upErr;

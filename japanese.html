@@ -808,13 +808,18 @@
         return;
       }
 
+      let lastSyncedUserId = null;
       supabaseClient.auth.onAuthStateChange((event, session) => {
+        const prevUserId = currentUser?.id || null;
         currentUser = session?.user || null;
+        const nextUserId = currentUser?.id || null;
         updateSyncBadge();
         updateCloudModalState();
-        if (currentUser && event !== 'INITIAL_SESSION') {
+        if (event === 'SIGNED_IN' && nextUserId && nextUserId !== lastSyncedUserId) {
+          lastSyncedUserId = nextUserId;
           setTimeout(() => syncFromCloud(), 0);
-        } else if (!currentUser && event !== 'INITIAL_SESSION') {
+        } else if (event === 'SIGNED_OUT' || (!nextUserId && prevUserId)) {
+          lastSyncedUserId = null;
           phrases = loadLocalPhrases();
           renderAll();
         }
@@ -822,6 +827,7 @@
 
       const { data } = await supabaseClient.auth.getSession();
       currentUser = data?.session?.user || null;
+      lastSyncedUserId = currentUser?.id || null;
       updateSyncBadge();
       updateCloudModalState();
       if (currentUser) await syncFromCloud();

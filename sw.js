@@ -1,4 +1,5 @@
-const CACHE_NAME = 'ehon-travel-v44';
+const CACHE_NAME = 'ehon-travel-v45';
+const SUPABASE_IMG_CACHE = 'ehon-supabase-img-v1';
 
 const CORE_ASSETS = [
   './',
@@ -29,7 +30,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => key !== CACHE_NAME && key !== SUPABASE_IMG_CACHE).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -41,8 +42,26 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Never intercept Supabase API / Auth / Storage requests
-  if (url.hostname.endsWith('supabase.co')) return;
+  // Cache Supabase Storage images (Cache-First, keyed without expiring ?token=); never intercept API/Auth
+  if (url.hostname.endsWith('supabase.co')) {
+    if (url.pathname.includes('/storage/v1/object/')) {
+      const cacheKey = new Request(url.origin + url.pathname);
+      event.respondWith(
+        caches.open(SUPABASE_IMG_CACHE).then((cache) =>
+          cache.match(cacheKey).then((cached) => {
+            if (cached) return cached;
+            return fetch(req).then((res) => {
+              if (res && (res.ok || res.type === 'opaque')) {
+                cache.put(cacheKey, res.clone()).catch(() => {});
+              }
+              return res;
+            });
+          })
+        )
+      );
+    }
+    return;
+  }
 
   // Same-origin HTML navigation: Network-First (always fresh online, fallback to cache offline)
   if (url.origin === self.location.origin && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/'))) {

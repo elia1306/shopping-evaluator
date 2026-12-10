@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.35</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.36</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1418,12 +1418,17 @@
         await loadSharedTrip(shareToken);
         return;
       }
+      let lastSyncedUserId = null;
       supabaseClient.auth.onAuthStateChange((event, session) => {
+        const prevUserId = currentUser?.id || null;
         currentUser = session?.user || null;
+        const nextUserId = currentUser?.id || null;
         updateSyncBadge();
-        if (currentUser && event !== 'INITIAL_SESSION') {
+        if (event === 'SIGNED_IN' && nextUserId && nextUserId !== lastSyncedUserId) {
+          lastSyncedUserId = nextUserId;
           setTimeout(() => syncFromCloud(), 0);
-        } else if (!currentUser && event !== 'INITIAL_SESSION') {
+        } else if (event === 'SIGNED_OUT' || (!nextUserId && prevUserId)) {
+          lastSyncedUserId = null;
           state = loadLocalData();
           if (activeTripId && !state.trips.some(t => t.id === activeTripId)) activeTripId = null;
           renderView();
@@ -1431,6 +1436,7 @@
       });
       const { data } = await supabaseClient.auth.getSession();
       currentUser = data?.session?.user || null;
+      lastSyncedUserId = currentUser?.id || null;
       updateSyncBadge();
       if (currentUser) await syncFromCloud();
     }
@@ -1690,9 +1696,13 @@
         imagePath = `${currentUser.id}/${id}/original.${ext}`;
         const { error: upErr } = await supabaseClient.storage.from(MAP_BUCKET).upload(imagePath, blob, {
           upsert: true,
+          cacheControl: '2592000',
           contentType: blob.type || 'image/jpeg'
         });
         if (upErr) throw upErr;
+        if ('caches' in window) {
+          caches.open('ehon-supabase-img-v1').then((c) => c.keys().then((ks) => ks.forEach((k) => { if (k.url.includes(imagePath)) c.delete(k).catch(() => {}); }))).catch(() => {});
+        }
         const { data: pub } = supabaseClient.storage.from(MAP_BUCKET).getPublicUrl(imagePath);
         imageUrl = pub?.publicUrl ? `${pub.publicUrl}?t=${Date.now()}` : null;
       } else if (typeof item.image === 'string' && /^https?:\/\//i.test(item.image)) {
