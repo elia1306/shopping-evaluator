@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.2</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.3</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -320,12 +320,7 @@
       </section>
 
       <!-- Timeline Content -->
-      <section id="itinerary-container" aria-label="每日行程時間軸" class="space-y-8 pb-20"></section>
-
-      <!-- Floating Add Item Button (Edit Mode Only) -->
-      <button id="btn-add-item" type="button" title="新增行程" aria-label="新增行程" class="ehon-btn fixed bottom-5 right-5 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-[#F2A497] text-2xl font-bold text-[#3E3A39] shadow-[3px_3px_0_#3E3A39] hover:brightness-95 active:translate-y-0.5 sm:bottom-7 sm:right-7">
-        <span aria-hidden="true">＋</span>
-      </button>
+      <section id="itinerary-container" aria-label="每日行程時間軸" class="space-y-8 pb-24"></section>
     </div>
 
   </main>
@@ -693,10 +688,15 @@
     <img id="lightbox-img" alt="地圖放大檢視" class="max-h-[82vh] max-w-full rounded-2xl border-[3px] border-[#FFFCF6] bg-white object-contain" />
   </div>
 
-  <!-- Floating Back to Top Button -->
-  <button id="btn-scroll-top" type="button" aria-label="回到最上面" class="ehon-btn fixed bottom-5 right-4 z-40 hidden items-center gap-1 rounded-full bg-[#F6D27A] px-3.5 py-2 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:bottom-6 sm:right-6">
-    ↑ 頂端
-  </button>
+  <!-- Floating Action Stack: Add Item + Back to Top -->
+  <div class="fixed bottom-5 right-4 z-40 flex flex-col items-end gap-2.5 sm:bottom-6 sm:right-6">
+    <button id="btn-add-item" type="button" title="新增行程" aria-label="新增行程" class="ehon-btn hidden h-12 w-12 items-center justify-center rounded-full bg-[#F2A497] text-2xl font-bold text-[#3E3A39] hover:brightness-95 active:translate-y-0.5 sm:h-14 sm:w-14">
+      <span aria-hidden="true">＋</span>
+    </button>
+    <button id="btn-scroll-top" type="button" aria-label="回到最上面" class="ehon-btn hidden items-center gap-1 rounded-full bg-[#F6D27A] px-3.5 py-2 text-xs font-bold text-[#3E3A39] hover:brightness-95">
+      ↑ 頂端
+    </button>
+  </div>
   <script>
     (function () {
       const btn = document.getElementById('btn-scroll-top');
