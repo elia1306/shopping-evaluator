@@ -85,12 +85,12 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.4</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.5</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button id="btn-toggle-view-mode" type="button" title="切換檢視/編輯模式" aria-label="切換檢視/編輯模式" class="ehon-btn hidden h-9 w-9 items-center justify-center rounded-2xl bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#F6D27A]/40 sm:h-10 sm:w-10">
-              <span id="btn-view-mode-icon" data-ehon-icon="book" data-ehon-cls="w-5 h-5"></span>
+              <span id="btn-view-mode-icon" data-ehon-icon="pencil" data-ehon-cls="w-5 h-5"></span>
             </button>
             <button id="btn-cloud-sync" type="button" title="雲端同步" aria-label="雲端同步" class="ehon-btn inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EDEAE4] text-[#3E3A39] hover:brightness-95 sm:h-10 sm:w-10">
               <span id="btn-cloud-icon" data-ehon-icon="cloud_off" data-ehon-cls="w-5 h-5"></span>
@@ -2600,7 +2600,7 @@
         btnToggleViewMode.classList.remove('hidden');
         btnToggleViewMode.classList.add('inline-flex');
         const toggleIcon = document.getElementById('btn-view-mode-icon');
-        if (toggleIcon) toggleIcon.innerHTML = isViewMode ? getEhonSvg('pencil', 'w-5 h-5') : getEhonSvg('book', 'w-5 h-5');
+        if (toggleIcon) toggleIcon.innerHTML = isViewMode ? getEhonSvg('book', 'w-5 h-5') : getEhonSvg('pencil', 'w-5 h-5');
         btnToggleViewMode.title = isViewMode ? '目前為檢視模式（點擊切換編輯）' : '目前為編輯模式（點擊切換檢視）';
         btnToggleViewMode.setAttribute('aria-label', btnToggleViewMode.title);
         btnToggleViewMode.className = `ehon-btn inline-flex h-9 w-9 items-center justify-center rounded-2xl ${isViewMode ? 'bg-[#F6D27A]' : 'bg-[#FFFCF6]'} text-[#3E3A39] hover:brightness-95 sm:h-10 sm:w-10`;
