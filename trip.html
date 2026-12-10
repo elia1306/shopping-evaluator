@@ -85,25 +85,19 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.0</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.1</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button id="btn-toggle-view-mode" type="button" title="切換檢視/編輯模式" aria-label="切換檢視/編輯模式" class="ehon-btn hidden h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#FFFCF6] px-2.5 text-xs font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40 sm:h-auto sm:px-3 sm:py-2 sm:text-sm">
-              <span id="btn-view-mode-icon" data-ehon-icon="eye" data-ehon-cls="w-4 h-4"></span>
-              <span id="btn-view-mode-label">Mode</span>
+            <button id="btn-toggle-view-mode" type="button" title="切換檢視/編輯模式" aria-label="切換檢視/編輯模式" class="ehon-btn hidden h-9 w-9 items-center justify-center rounded-2xl bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#F6D27A]/40 sm:h-10 sm:w-10">
+              <span id="btn-view-mode-icon" data-ehon-icon="eye" data-ehon-cls="w-5 h-5"></span>
             </button>
-            <button id="btn-cloud-sync" type="button" title="雲端同步" aria-label="雲端同步" class="ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#A8D3E6] px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm">
-              <span data-ehon-icon="cloud" data-ehon-cls="w-4 h-4"></span>
-              <span id="btn-cloud-label">同步</span>
+            <button id="btn-cloud-sync" type="button" title="雲端同步" aria-label="雲端同步" class="ehon-btn inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EDEAE4] text-[#3E3A39] hover:brightness-95 sm:h-10 sm:w-10">
+              <span id="btn-cloud-icon" data-ehon-icon="cloud_off" data-ehon-cls="w-5 h-5"></span>
             </button>
-            <button id="btn-new-trip" type="button" title="建立新旅程" aria-label="建立新旅程" class="ehon-btn inline-flex h-9 items-center justify-center gap-1 rounded-2xl bg-[#F6D27A] px-2.5 text-sm font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3.5 sm:py-2 sm:text-sm">
+            <button id="btn-new-trip" type="button" title="建立新旅程" aria-label="建立新旅程" class="ehon-btn inline-flex h-9 items-center justify-center gap-1 rounded-2xl bg-[#F6D27A] px-2.5 text-sm font-bold text-[#3E3A39] hover:brightness-95 sm:h-10 sm:px-3.5 sm:text-sm">
               <span aria-hidden="true">＋</span>
               <span class="hidden sm:inline">建立新旅程</span>
-            </button>
-            <button id="btn-add-item" type="button" title="新增行程" aria-label="新增行程" class="ehon-btn hidden h-9 items-center justify-center gap-1 rounded-2xl bg-[#F2A497] px-2.5 text-sm font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3.5 sm:py-2 sm:text-sm">
-              <span aria-hidden="true">＋</span>
-              <span class="hidden sm:inline">新增行程</span>
             </button>
           </div>
         </div>
@@ -322,7 +316,13 @@
 
       <!-- Day Selector -->
       <section aria-label="天數切換" class="ehon-box mb-5 bg-[#FFFCF6] p-3 sm:mb-6 sm:p-4">
-        <div class="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0" id="day-tabs"></div>
+        <div class="flex items-center gap-2">
+          <button id="btn-add-item" type="button" title="新增行程" aria-label="新增行程" class="ehon-btn hidden shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-2xl bg-[#F2A497] px-3 py-1.5 text-xs font-bold text-[#3E3A39] hover:brightness-95">
+            <span aria-hidden="true">＋</span>
+            <span>新增行程</span>
+          </button>
+          <div class="no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0" id="day-tabs"></div>
+        </div>
       </section>
 
       <!-- Timeline Content -->
@@ -882,6 +882,8 @@
           return wrap(`<path d="M18.5 5.5l4 4L10 22H6v-4L18.5 5.5z" fill="#F6D27A" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 8.5l4 4" stroke="#3E3A39" stroke-width="2"/><path d="M6 19l3 3" stroke="#F2A497" stroke-width="2"/>`);
         case 'cloud':
           return wrap(`<path d="M8.5 21h11.5a4.5 4.5 0 00.8-8.9A6 6 0 009.2 10.5 4.5 4.5 0 008.5 21z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="15.5" r="1" fill="#3E3A39"/><circle cx="16.5" cy="15.5" r="1" fill="#3E3A39"/><path d="M13.2 17.5c.6.6 1.5.6 2.1 0" stroke="#3E3A39" stroke-width="1.5" stroke-linecap="round"/>`);
+        case 'cloud_off':
+          return wrap(`<path d="M8.5 21h11.5a4.5 4.5 0 00.8-8.9A6 6 0 009.2 10.5 4.5 4.5 0 008.5 21z" fill="#D8D4CE" stroke="#7A7570" stroke-width="2" stroke-linejoin="round"/><path d="M6 22L22 6" stroke="#D94F3D" stroke-width="2.5" stroke-linecap="round"/>`);
         case 'share':
           return wrap(`<circle cx="8" cy="14" r="3" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><circle cx="20" cy="8" r="3" fill="#F2A497" stroke="#3E3A39" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2"/><path d="M10.7 12.6l6.6-3.2M10.7 15.4l6.6 3.2" stroke="#3E3A39" stroke-width="2" stroke-linecap="round"/>`);
         case 'folder':
@@ -1415,24 +1417,27 @@
 
     function updateSyncBadge(customText) {
       const btn = document.getElementById('btn-cloud-sync');
-      const label = document.getElementById('btn-cloud-label');
+      const iconEl = document.getElementById('btn-cloud-icon');
       const loggedOut = document.getElementById('cloud-logged-out');
       const loggedIn = document.getElementById('cloud-logged-in');
       const emailEl = document.getElementById('cloud-user-email');
 
       if (btn) {
         if (customText) {
-          if (label) label.textContent = customText;
           btn.title = customText;
-          btn.className = 'ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#F6D27A] px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm';
+          btn.setAttribute('aria-label', customText);
+          if (iconEl) iconEl.innerHTML = getEhonSvg('cloud', 'w-5 h-5 animate-pulse');
+          btn.className = 'ehon-btn inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#F6D27A] text-[#3E3A39] hover:brightness-95 sm:h-10 sm:w-10';
         } else if (currentUser) {
-          if (label) label.textContent = '已同步';
-          btn.title = '雲端已連線';
-          btn.className = 'ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#B9DAA5] px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm';
+          btn.title = '雲端已同步';
+          btn.setAttribute('aria-label', '雲端已同步');
+          if (iconEl) iconEl.innerHTML = getEhonSvg('cloud', 'w-5 h-5');
+          btn.className = 'ehon-btn inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#B9DAA5] text-[#3E3A39] hover:brightness-95 sm:h-10 sm:w-10';
         } else {
-          if (label) label.textContent = '同步';
-          btn.title = '雲端同步（本機）';
-          btn.className = 'ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl bg-[#A8D3E6] px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm';
+          btn.title = '未同步（本機模式）';
+          btn.setAttribute('aria-label', '未同步（本機模式）');
+          if (iconEl) iconEl.innerHTML = getEhonSvg('cloud_off', 'w-5 h-5');
+          btn.className = 'ehon-btn inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EDEAE4] text-[#3E3A39] hover:brightness-95 sm:h-10 sm:w-10';
         }
       }
       if (customText) return;
@@ -2565,11 +2570,10 @@
         btnToggleViewMode.classList.remove('hidden');
         btnToggleViewMode.classList.add('inline-flex');
         const toggleIcon = document.getElementById('btn-view-mode-icon');
-        const toggleLabel = document.getElementById('btn-view-mode-label');
-        if (toggleIcon) toggleIcon.innerHTML = isViewMode ? getEhonSvg('pencil', 'w-4 h-4') : getEhonSvg('eye', 'w-4 h-4');
-        if (toggleLabel) toggleLabel.textContent = 'Mode';
-        btnToggleViewMode.title = isViewMode ? '切換編輯模式' : '切換檢視模式';
-        btnToggleViewMode.className = `ehon-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-2xl ${isViewMode ? 'bg-[#F6D27A]' : 'bg-[#FFFCF6]'} px-2.5 text-xs font-bold text-[#3E3A39] hover:brightness-95 sm:h-auto sm:px-3 sm:py-2 sm:text-sm`;
+        if (toggleIcon) toggleIcon.innerHTML = isViewMode ? getEhonSvg('pencil', 'w-5 h-5') : getEhonSvg('eye', 'w-5 h-5');
+        btnToggleViewMode.title = isViewMode ? '目前為檢視模式（點擊切換編輯）' : '目前為編輯模式（點擊切換檢視）';
+        btnToggleViewMode.setAttribute('aria-label', btnToggleViewMode.title);
+        btnToggleViewMode.className = `ehon-btn inline-flex h-9 w-9 items-center justify-center rounded-2xl ${isViewMode ? 'bg-[#F6D27A]' : 'bg-[#FFFCF6]'} text-[#3E3A39] hover:brightness-95 sm:h-10 sm:w-10`;
       }
 
       const trip = getActiveTrip();
@@ -3868,7 +3872,10 @@
       });
 
       // Item Modal
-      document.getElementById('btn-add-item').addEventListener('click', () => openItemModal());
+      document.getElementById('btn-add-item').addEventListener('click', () => {
+        const defaultDay = filters.day !== 'all' ? Number(filters.day) : null;
+        openItemModal(null, defaultDay);
+      });
       document.getElementById('btn-close-item').addEventListener('click', closeItemModal);
       document.getElementById('btn-cancel-item').addEventListener('click', closeItemModal);
       document.getElementById('item-modal').addEventListener('click', e => { if (e.target.id === 'item-modal') closeItemModal(); });
