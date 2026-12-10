@@ -719,8 +719,10 @@
       if (currentUser) await syncFromCloud();
     }
 
+    let syncInFlight = false;
     async function syncFromCloud() {
-      if (!supabaseClient || !currentUser) return;
+      if (!supabaseClient || !currentUser || syncInFlight) return;
+      syncInFlight = true;
       updateSyncBadge('同步中...');
       try {
         const { data, error } = await supabaseClient
@@ -744,6 +746,8 @@
         console.error(err);
         updateSyncBadge();
         showToast(`雲端同步失敗：${err.message || ''}`);
+      } finally {
+        syncInFlight = false;
       }
     }
 
@@ -757,12 +761,17 @@
       if (typeof spot.image === 'string' && spot.image.startsWith('data:image/')) {
         const res = await fetch(spot.image);
         const blob = await res.blob();
-        const ext = blob.type.includes('png') ? 'png' : 'jpg';
+        const ext = blob.type.includes('webp') ? 'webp' : blob.type.includes('png') ? 'png' : 'jpg';
+        const prevPath = imagePath;
         imagePath = `${currentUser.id}/food/${id}/original.${ext}`;
         const { error: upErr } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(imagePath, blob, {
           upsert: true, cacheControl: '2592000', contentType: blob.type || 'image/jpeg'
         });
         if (upErr) throw upErr;
+        if (prevPath && prevPath !== imagePath) {
+          supabaseClient.storage.from(STORAGE_BUCKET).remove([prevPath]).catch(() => {});
+          invalidateSignedUrlCache([prevPath]);
+        }
         invalidateSignedUrlCache([imagePath]);
         imageUrl = null;
       } else if (typeof spot.image === 'string' && /^https?:\/\//i.test(spot.image) && !spot.image.includes('/storage/v1/object/sign/')) {
@@ -1590,7 +1599,8 @@
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            const compressed = canvas.toDataURL('image/jpeg', 0.82);
+            const webpData = canvas.toDataURL('image/webp', 0.80);
+            const compressed = webpData.startsWith('data:image/webp') ? webpData : canvas.toDataURL('image/jpeg', 0.82);
             document.getElementById('field-image-url').value = compressed;
             setFormPreview(compressed);
           };

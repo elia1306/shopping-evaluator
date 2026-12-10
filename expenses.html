@@ -871,8 +871,10 @@
       }
     }
 
+    let syncInFlight = false;
     async function syncFromCloud() {
-      if (!supabaseClient || !currentUser) return;
+      if (!supabaseClient || !currentUser || syncInFlight) return;
+      syncInFlight = true;
       updateSyncBadge('同步中...');
       try {
         const [{ data: tripsData, error: tErr }, { data: expData, error: eErr }] = await Promise.all([
@@ -900,6 +902,8 @@
         console.error(err);
         updateSyncBadge();
         showToast(`雲端同步失敗：${err.message || ''}`);
+      } finally {
+        syncInFlight = false;
       }
     }
 
@@ -1707,7 +1711,8 @@
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            const compressed = canvas.toDataURL('image/jpeg', 0.85);
+            const webpData = canvas.toDataURL('image/webp', 0.83);
+            const compressed = webpData.startsWith('data:image/webp') ? webpData : canvas.toDataURL('image/jpeg', 0.85);
             document.getElementById('field-receipt-data').value = compressed;
             setReceiptPreview(compressed);
           };
@@ -1775,13 +1780,19 @@
             if (recData.startsWith('data:image/')) {
               const res = await fetch(recData);
               const blob = await res.blob();
-              receiptPath = `${currentUser.id}/receipts/${expId}/original.jpg`;
+              const ext = blob.type.includes('webp') ? 'webp' : blob.type.includes('png') ? 'png' : 'jpg';
+              const prevPath = receiptPath;
+              receiptPath = `${currentUser.id}/receipts/${expId}/original.${ext}`;
               const { error: upErr } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(receiptPath, blob, {
                 upsert: true,
                 cacheControl: '2592000',
                 contentType: blob.type || 'image/jpeg'
               });
               if (upErr) throw upErr;
+              if (prevPath && prevPath !== receiptPath) {
+                supabaseClient.storage.from(STORAGE_BUCKET).remove([prevPath]).catch(() => {});
+                invalidateSignedUrlCache([prevPath]);
+              }
               invalidateSignedUrlCache([receiptPath]);
               receiptUrl = null;
             } else if (!recData) {

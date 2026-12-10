@@ -699,8 +699,10 @@
       }
     }
 
+    let syncInFlight = false;
     async function syncFromCloud() {
-      if (!supabaseClient || !currentUser || isShareMode) return;
+      if (!supabaseClient || !currentUser || isShareMode || syncInFlight) return;
+      syncInFlight = true;
       updateSyncBadge('同步中...');
       try {
         const { data, error } = await supabaseClient
@@ -758,6 +760,8 @@
         } else {
           showToast('雲端同步失敗：' + (err?.message || '未知錯誤'));
         }
+      } finally {
+        syncInFlight = false;
       }
     }
 

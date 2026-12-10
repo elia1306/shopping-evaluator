@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.36</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.37</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1635,8 +1635,10 @@
       showToast(`已成功匯入 ${importedTripCount} 份旅程（共 ${importedItemCount} 項行程）！`);
     }
 
+    let syncInFlight = false;
     async function syncFromCloud() {
-      if (!supabaseClient || !currentUser) return;
+      if (!supabaseClient || !currentUser || syncInFlight) return;
+      syncInFlight = true;
       updateSyncBadge('同步中...');
       try {
         // Preserve any local-only custom trips (excluding default-fuji-2026) before cloud refresh
@@ -1679,6 +1681,8 @@
         console.error(err);
         updateSyncBadge();
         showToast(`雲端同步失敗：${err.message || ''}`);
+      } finally {
+        syncInFlight = false;
       }
     }
 
@@ -1692,7 +1696,8 @@
       if (typeof item.image === 'string' && item.image.startsWith('data:image/')) {
         const res = await fetch(item.image);
         const blob = await res.blob();
-        const ext = blob.type.includes('png') ? 'png' : 'jpg';
+        const ext = blob.type.includes('webp') ? 'webp' : blob.type.includes('png') ? 'png' : 'jpg';
+        const prevPath = imagePath;
         imagePath = `${currentUser.id}/${id}/original.${ext}`;
         const { error: upErr } = await supabaseClient.storage.from(MAP_BUCKET).upload(imagePath, blob, {
           upsert: true,
@@ -1700,6 +1705,9 @@
           contentType: blob.type || 'image/jpeg'
         });
         if (upErr) throw upErr;
+        if (prevPath && prevPath !== imagePath) {
+          supabaseClient.storage.from(MAP_BUCKET).remove([prevPath]).catch(() => {});
+        }
         if ('caches' in window) {
           caches.open('ehon-supabase-img-v1').then((c) => c.keys().then((ks) => ks.forEach((k) => { if (k.url.includes(imagePath)) c.delete(k).catch(() => {}); }))).catch(() => {});
         }
@@ -1784,7 +1792,7 @@
           <article data-open-trip="${escapeHtml(trip.id)}" class="ehon-box flex cursor-pointer flex-col justify-between bg-[#FFFCF6] p-5 transition hover:-translate-y-0.5">
             <div>
               ${trip.overview?.cover_image ? `
-                <img src="${escapeHtml(trip.overview.cover_image)}" alt="${escapeHtml(trip.title)}" class="mb-3 h-40 w-full rounded-2xl border-2 border-[#3E3A39] object-cover" />
+                <img src="${escapeHtml(trip.overview.cover_image)}" alt="${escapeHtml(trip.title)}" loading="lazy" decoding="async" class="mb-3 h-40 w-full rounded-2xl border-2 border-[#3E3A39] object-cover" />
               ` : ''}
               <div class="mb-3 flex items-start justify-between gap-2">
                 <span class="inline-flex items-center gap-1 rounded-full border-2 border-[#3E3A39] ${accent} px-3 py-0.5 text-xs font-bold text-[#3E3A39]">
@@ -2421,7 +2429,7 @@
       const showEnding = Boolean(endingImg) && (filters.day === 'all' || Number(filters.day) === maxDay);
       const endingHtml = showEnding ? `
         <div class="ehon-box overflow-hidden bg-[#FFFCF6] p-3 text-center">
-          <img data-action="zoom-static" data-src="${escapeHtml(endingImg)}" data-caption="${escapeHtml(trip.title)}" src="${escapeHtml(endingImg)}" alt="${escapeHtml(trip.title)} 結尾插畫" class="max-h-72 w-full cursor-pointer rounded-2xl border-2 border-[#3E3A39] object-cover transition hover:brightness-95" title="點擊放大檢視" />
+          <img data-action="zoom-static" data-src="${escapeHtml(endingImg)}" data-caption="${escapeHtml(trip.title)}" src="${escapeHtml(endingImg)}" alt="${escapeHtml(trip.title)} 結尾插畫" loading="lazy" decoding="async" class="max-h-72 w-full cursor-pointer rounded-2xl border-2 border-[#3E3A39] object-cover transition hover:brightness-95" title="點擊放大檢視" />
           <p class="mt-2 text-xs font-bold text-[#3E3A39]/80">✨ ${escapeHtml(trip.title)}・平安快樂回家 ✨</p>
         </div>
       ` : '';
@@ -3970,7 +3978,8 @@
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            const compressed = canvas.toDataURL('image/jpeg', 0.86);
+            const webpData = canvas.toDataURL('image/webp', 0.84);
+            const compressed = webpData.startsWith('data:image/webp') ? webpData : canvas.toDataURL('image/jpeg', 0.86);
             document.getElementById('field-image-url').value = compressed;
             setFormImagePreview(compressed);
           };
