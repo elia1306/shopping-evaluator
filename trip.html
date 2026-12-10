@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.10</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.11</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -2534,8 +2534,8 @@
                   <div class="flex w-10 shrink-0 flex-col items-center pt-1 text-[10px] font-bold text-[#3E3A39]/80 sm:w-12">
                     <span>${escapeHtml(parent.start_time || '--:--')}</span>
                     <div class="my-1 flex flex-1 flex-col items-center">
-                      <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#3E3A39] ${parentFoodMeta.badgeBg}">${getEhonSvg(parentFoodMeta.iconKey, 'w-7 h-7')}</span>
-                      <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : parentFoodMeta.railBarBg}"></div>
+                      <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#3E3A39] ${parentFoodMeta.isHotelMeal ? 'bg-[#D8B4E2]' : parentFoodMeta.badgeBg}">${getEhonSvg(parentFoodMeta.iconKey, 'w-7 h-7')}</span>
+                      <div class="mt-0.5 w-2 flex-1 rounded-full border-2 border-[#3E3A39] ${parent.is_optional ? 'bg-[#F2A497]' : (parentFoodMeta.isHotelMeal ? 'bg-[#D8B4E2]' : parentFoodMeta.railBarBg)}"></div>
                     </div>
                     ${parent.end_time ? `<span>${escapeHtml(parent.end_time)}</span>` : ''}
                   </div>
