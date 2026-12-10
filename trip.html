@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.1</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.2</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -316,17 +316,16 @@
 
       <!-- Day Selector -->
       <section aria-label="天數切換" class="ehon-box mb-5 bg-[#FFFCF6] p-3 sm:mb-6 sm:p-4">
-        <div class="flex items-center gap-2">
-          <button id="btn-add-item" type="button" title="新增行程" aria-label="新增行程" class="ehon-btn hidden shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-2xl bg-[#F2A497] px-3 py-1.5 text-xs font-bold text-[#3E3A39] hover:brightness-95">
-            <span aria-hidden="true">＋</span>
-            <span>新增行程</span>
-          </button>
-          <div class="no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0" id="day-tabs"></div>
-        </div>
+        <div class="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0" id="day-tabs"></div>
       </section>
 
       <!-- Timeline Content -->
-      <section id="itinerary-container" aria-label="每日行程時間軸" class="space-y-8"></section>
+      <section id="itinerary-container" aria-label="每日行程時間軸" class="space-y-8 pb-20"></section>
+
+      <!-- Floating Add Item Button (Edit Mode Only) -->
+      <button id="btn-add-item" type="button" title="新增行程" aria-label="新增行程" class="ehon-btn fixed bottom-5 right-5 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-[#F2A497] text-2xl font-bold text-[#3E3A39] shadow-[3px_3px_0_#3E3A39] hover:brightness-95 active:translate-y-0.5 sm:bottom-7 sm:right-7">
+        <span aria-hidden="true">＋</span>
+      </button>
     </div>
 
   </main>
@@ -2403,14 +2402,13 @@
         }
 
         return `
-          <div class="space-y-4">
+          <div data-day-section="${dayNum}" class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#3E3A39] pb-2">
               <div class="flex items-center gap-2.5">
                 <span class="ehon-btn rounded-2xl bg-[#F6D27A] px-3.5 py-1 text-sm font-bold text-[#3E3A39]">Day ${dayNum}</span>
                 ${dateLabel ? `<span class="text-sm font-bold text-[#3E3A39]">${escapeHtml(dateLabel)}</span>` : ''}
                 <span class="text-xs font-bold text-[#3E3A39]/60">(${dayItems.length} 項)</span>
               </div>
-              ${isReadOnlyUI() ? '' : `<button data-action="add-day" data-day="${dayNum}" type="button" class="ehon-btn rounded-xl bg-[#F2A497] px-3 py-1 text-xs font-bold text-[#3E3A39]">＋ 新增 Day ${dayNum} 行程</button>`}
             </div>
 
             <div class="space-y-3">
@@ -3873,7 +3871,18 @@
 
       // Item Modal
       document.getElementById('btn-add-item').addEventListener('click', () => {
-        const defaultDay = filters.day !== 'all' ? Number(filters.day) : null;
+        let defaultDay = filters.day !== 'all' ? Number(filters.day) : null;
+        if (!defaultDay) {
+          const sections = Array.from(document.querySelectorAll('[data-day-section]'));
+          for (const sec of sections) {
+            if (sec.getBoundingClientRect().top <= 180) {
+              defaultDay = Number(sec.dataset.daySection) || defaultDay;
+            }
+          }
+          if (!defaultDay && sections.length) {
+            defaultDay = Number(sections[0].dataset.daySection) || 1;
+          }
+        }
         openItemModal(null, defaultDay);
       });
       document.getElementById('btn-close-item').addEventListener('click', closeItemModal);
