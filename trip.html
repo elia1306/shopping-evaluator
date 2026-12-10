@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.37</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.38</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1550,9 +1550,9 @@
         id: newTripId,
         user_id: currentUser.id,
         title: tripObj.title || '匯入的旅程',
+        destination: tripObj.destination || tripObj.subtitle || '',
         start_date: tripObj.start_date || null,
         end_date: tripObj.end_date || null,
-        subtitle: tripObj.subtitle || '',
         overview: tripObj.overview || { flights: [], hotels: [], tips: [] }
       };
       const { data: savedTrip, error: tErr } = await supabaseClient.from('trips').insert(tripPayload).select().single();

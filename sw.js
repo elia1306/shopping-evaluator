@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ehon-travel-v46';
+const CACHE_NAME = 'ehon-travel-v47';
 const SUPABASE_IMG_CACHE = 'ehon-supabase-img-v1';
 
 const CORE_ASSETS = [
