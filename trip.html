@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.5</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.6</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -176,14 +176,14 @@
         </div>
 
         <!-- Collapsible Overview Content: Flights & Hotels -->
-        <div id="overview-panel" class="mt-4 hidden space-y-4 border-t-2 border-dashed border-[#3E3A39]/30 pt-4">
-          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div class="rounded-2xl border-2 border-[#3E3A39] bg-[#A8D3E6]/25 p-4">
-              <div class="mb-2.5 flex items-center justify-between gap-2">
+        <div id="overview-panel" class="mt-3 hidden space-y-3 border-t-2 border-dashed border-[#3E3A39]/30 pt-3 sm:mt-4 sm:space-y-4 sm:pt-4">
+          <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
+            <div class="rounded-2xl border-2 border-[#3E3A39] bg-[#A8D3E6]/25 p-3 sm:p-4">
+              <div class="mb-2 flex items-center justify-between gap-2">
                 <h3 class="flex items-center gap-1.5 text-sm font-bold text-[#3E3A39]"><span data-ehon-icon="✈️" data-ehon-cls="w-4 h-4"></span> 航班資訊</h3>
                 <button id="btn-add-flight" type="button" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">＋ 新增航班</button>
               </div>
-              <div id="overview-flights" class="space-y-2.5 text-xs"></div>
+              <div id="overview-flights" class="space-y-2 text-xs"></div>
               <form id="flight-editor" class="mt-2.5 hidden space-y-2 rounded-xl border-2 border-[#3E3A39]/30 bg-white/90 p-3 text-xs">
                 <input id="flight-edit-idx" type="hidden" value="-1" />
                 <div class="grid grid-cols-2 gap-2">
@@ -206,15 +206,15 @@
                 </div>
               </form>
             </div>
-            <div class="rounded-2xl border-2 border-[#3E3A39] bg-[#F6D27A]/25 p-4">
-              <div class="mb-2.5 flex items-center justify-between gap-2">
+            <div class="rounded-2xl border-2 border-[#3E3A39] bg-[#F6D27A]/25 p-3 sm:p-4">
+              <div class="mb-2 flex items-center justify-between gap-2">
                 <h3 class="flex items-center gap-1.5 text-sm font-bold text-[#3E3A39]"><span data-ehon-icon="stay" data-ehon-cls="w-4 h-4"></span> 住宿資訊</h3>
                 <div class="flex items-center gap-1.5">
                   <button id="btn-sort-hotels" type="button" title="依入住日期排序" aria-label="依入住日期排序" class="ehon-btn inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#A8D3E6]/40"><span data-ehon-icon="refresh" data-ehon-cls="w-4 h-4"></span></button>
                   <button id="btn-add-hotel" type="button" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-[11px] font-bold text-[#3E3A39] hover:bg-[#F6D27A]/40">＋ 新增住宿</button>
                 </div>
               </div>
-              <div id="overview-hotels" class="space-y-2.5 text-xs"></div>
+              <div id="overview-hotels" class="space-y-2 text-xs"></div>
               <form id="hotel-editor" class="mt-2.5 hidden space-y-2 rounded-xl border-2 border-[#3E3A39]/30 bg-white/90 p-3 text-xs">
                 <input id="hotel-edit-idx" type="hidden" value="-1" />
                 <div class="grid grid-cols-2 gap-2">
@@ -1962,26 +1962,32 @@
         : '<div class="text-[#3E3A39]/60">尚未設定航班資料</div>';
 
       document.getElementById('overview-hotels').innerHTML = (ov.hotels || []).length
-        ? ov.hotels.map((h, idx) => `
-          <div class="rounded-xl border border-[#3E3A39]/40 bg-white/80 p-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5 font-bold text-[#3E3A39]">
-                <span>${escapeHtml(h.dates)}｜${escapeHtml(h.name)}</span>
-                ${h.has_dinner ? '<span class="rounded-lg border border-[#3E3A39]/40 bg-[#F2A497]/55 px-1.5 py-0.5 text-[10px]">含晚餐</span>' : ''}
-                ${h.has_breakfast ? '<span class="rounded-lg border border-[#3E3A39]/40 bg-[#F6D27A]/65 px-1.5 py-0.5 text-[10px]">含隔天早餐</span>' : ''}
-              </div>
-              <div class="flex shrink-0 items-center gap-1">
-                ${isReadOnlyUI() ? '' : `
-                  <button type="button" data-hotel-action="edit" data-idx="${idx}" title="編輯住宿" aria-label="編輯住宿" class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F6D27A]/40">${getEhonSvg('edit_item', 'w-4 h-4')}</button>
-                  <button type="button" data-hotel-action="delete" data-idx="${idx}" title="刪除住宿" aria-label="刪除住宿" class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F2A497]/50">${getEhonSvg('trash', 'w-4 h-4')}</button>
-                `}
-              </div>
+        ? ov.hotels.map((h, idx) => {
+          const codes = parseBookingCodes(h.booking_codes || h.reservation_code || '');
+          const hasMetaRow = codes.length > 0 || h.has_dinner || h.has_breakfast;
+          return `
+          <div class="rounded-xl border border-[#3E3A39]/40 bg-white/85 px-2.5 py-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1 font-bold leading-snug text-[#3E3A39]">${escapeHtml(h.dates)}｜${escapeHtml(h.name)}</div>
+              ${isReadOnlyUI() ? '' : `
+                <div class="flex shrink-0 items-center gap-1">
+                  <button type="button" data-hotel-action="edit" data-idx="${idx}" title="編輯住宿" aria-label="編輯住宿" class="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F6D27A]/40">${getEhonSvg('edit_item', 'w-3.5 h-3.5')}</button>
+                  <button type="button" data-hotel-action="delete" data-idx="${idx}" title="刪除住宿" aria-label="刪除住宿" class="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#3E3A39]/40 bg-[#FFFCF6] hover:bg-[#F2A497]/50">${getEhonSvg('trash', 'w-3.5 h-3.5')}</button>
+                </div>
+              `}
             </div>
-            ${h.address ? `<div class="mt-0.5 text-[#3E3A39]/80">${escapeHtml(h.address)}</div>` : ''}
-            ${parseBookingCodes(h.booking_codes || h.reservation_code || '').length ? `<div class="mt-1.5 flex flex-wrap items-center gap-1.5">${renderBookingCodePills(h.booking_codes || h.reservation_code)}</div>` : ''}
+            ${hasMetaRow ? `
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                ${codes.length ? renderBookingCodePills(codes) : ''}
+                ${h.has_dinner ? '<span class="rounded-lg border border-[#3E3A39]/40 bg-[#F2A497]/55 px-1.5 py-0.5 text-[10px] font-bold text-[#3E3A39]">含晚餐</span>' : ''}
+                ${h.has_breakfast ? '<span class="rounded-lg border border-[#3E3A39]/40 bg-[#F6D27A]/65 px-1.5 py-0.5 text-[10px] font-bold text-[#3E3A39]">含隔天早餐</span>' : ''}
+              </div>
+            ` : ''}
+            ${h.address ? `<div class="mt-1 text-[11px] text-[#3E3A39]/75">${escapeHtml(h.address)}</div>` : ''}
             ${h.note ? `<div class="mt-1 text-[#3E3A39]/85">${formatReadableBlock(h.note)}</div>` : ''}
           </div>
-        `).join('')
+        `;
+        }).join('')
         : '<div class="text-[#3E3A39]/60">尚未設定住宿資料</div>';
 
       const tipsList = ov.tips || [];
