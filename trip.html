@@ -85,7 +85,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.9</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.10</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -811,14 +811,12 @@
       }
 
       const opt = FOOD_MEAL_OPTIONS.find(o => o.key === mealKey) || FOOD_MEAL_OPTIONS[1];
-      const label = isHotelMeal ? '飯店' : opt.label;
-      const iconKey = isHotelMeal ? `飯店${opt.key}` : opt.key;
       return {
         isFood: isFoodCategory(cat),
         isHotelMeal,
         mealKey: opt.key,
-        iconKey,
-        label,
+        iconKey: opt.key,
+        label: opt.label,
         badgeBg: opt.badgeBg,
         railBarBg: opt.railBarBg
       };
@@ -2324,7 +2322,7 @@
       const catBadgeHtml = isStay
         ? ''
         : (foodMeta.isFood
-          ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${foodMeta.badgeBg} px-2.5 py-0.5 text-xs font-bold text-[#3E3A39]" title="${escapeHtml(foodMeta.label)}">${getEhonSvg(foodMeta.iconKey, 'w-5 h-5')} ${escapeHtml(foodMeta.label)}</span>`
+          ? `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${foodMeta.badgeBg} px-2.5 py-0.5 text-xs font-bold text-[#3E3A39]" title="${escapeHtml(foodMeta.label)}">${getEhonSvg(foodMeta.iconKey, 'w-5 h-5')} ${escapeHtml(foodMeta.label)}</span>${foodMeta.isHotelMeal ? '<span class="inline-flex items-center rounded-xl border-2 border-[#3E3A39] bg-[#D8B4E2]/75 px-2 py-0.5 text-[11px] font-bold text-[#3E3A39]">飯店</span>' : ''}`
           : `<span class="inline-flex items-center gap-1 rounded-xl border-2 border-[#3E3A39] ${catColor} px-2.5 py-0.5 text-xs font-bold text-[#3E3A39]">${getEhonSvg(item.category || '景點', 'w-5 h-5')} ${escapeHtml(item.category || '景點')}</span>`);
 
       const displayLoc = item.location_name || item.address || '';
@@ -2889,10 +2887,10 @@
       const useHotel = Boolean(hotelCb?.checked);
       box.innerHTML = FOOD_MEAL_OPTIONS.map(opt => {
         const active = opt.key === activeKey;
-        const previewIconKey = useHotel ? `飯店${opt.key}` : (opt.iconKey || opt.key);
         return `
-          <button type="button" data-meal-key="${opt.key}" class="food-meal-btn flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-[#3E3A39] px-2 py-2 text-xs font-bold text-[#3E3A39] transition ${active ? `${opt.badgeBg} shadow-[0_2px_0_#3E3A39]` : 'bg-white hover:bg-[#FFF7D6]'}">
-            ${getEhonSvg(previewIconKey, 'w-7 h-7')}
+          <button type="button" data-meal-key="${opt.key}" class="food-meal-btn relative flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-[#3E3A39] px-2 py-2 text-xs font-bold text-[#3E3A39] transition ${active ? `${opt.badgeBg} shadow-[0_2px_0_#3E3A39]` : 'bg-white hover:bg-[#FFF7D6]'}">
+            ${useHotel ? '<span class="absolute right-1 top-1 rounded-md border border-[#3E3A39] bg-[#D8B4E2]/85 px-1 text-[9px] font-bold leading-tight text-[#3E3A39]">飯店</span>' : ''}
+            ${getEhonSvg(opt.iconKey || opt.key, 'w-7 h-7')}
             <span>${opt.label}</span>
           </button>
         `;
