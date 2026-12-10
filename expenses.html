@@ -570,7 +570,7 @@
       }
       if (changed) writeSignedUrlCache(cache);
       if ('caches' in window) {
-        caches.open('ehon-supabase-img-v1').then((c) => c.keys().then((ks) => {
+        caches.open('ehon-supabase-img-v2').then((c) => c.keys().then((ks) => {
           for (const k of ks) {
             if (paths.some((p) => p && k.url.includes(p))) c.delete(k).catch(() => {});
           }

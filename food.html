@@ -63,6 +63,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好吃 ♥</h1>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v2.1</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -497,7 +498,7 @@
       }
       if (changed) writeSignedUrlCache(cache);
       if ('caches' in window) {
-        caches.open('ehon-supabase-img-v1').then((c) => c.keys().then((ks) => {
+        caches.open('ehon-supabase-img-v2').then((c) => c.keys().then((ks) => {
           for (const k of ks) {
             if (paths.some((p) => p && k.url.includes(p))) c.delete(k).catch(() => {});
           }

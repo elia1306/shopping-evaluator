@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ehon-travel-v60';
-const SUPABASE_IMG_CACHE = 'ehon-supabase-img-v1';
+const CACHE_NAME = 'ehon-travel-v61';
+const SUPABASE_IMG_CACHE = 'ehon-supabase-img-v2';
 
 const CORE_ASSETS = [
   './',
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Cache Supabase Storage images (Cache-First, keyed without expiring ?token=); never intercept API/Auth
+  // Cache Supabase Storage images (Cache-First, CORS-verified 200 image/* only; never cache 400/opaque)
   if (url.hostname.endsWith('supabase.co')) {
     if (url.pathname.includes('/storage/v1/object/')) {
       const cacheKey = new Request(url.origin + url.pathname);
@@ -50,12 +50,13 @@ self.addEventListener('fetch', (event) => {
         caches.open(SUPABASE_IMG_CACHE).then((cache) =>
           cache.match(cacheKey).then((cached) => {
             if (cached) return cached;
-            return fetch(req).then((res) => {
-              if (res && (res.ok || res.type === 'opaque')) {
+            return fetch(new Request(req.url, { mode: 'cors', credentials: 'omit' })).then((res) => {
+              const ct = (res.headers.get('content-type') || '').toLowerCase();
+              if (res && res.ok && ct.startsWith('image/')) {
                 cache.put(cacheKey, res.clone()).catch(() => {});
               }
               return res;
-            });
+            }).catch(() => fetch(req));
           })
         )
       );

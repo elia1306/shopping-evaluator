@@ -1796,7 +1796,7 @@
           supabaseClient.storage.from(MAP_BUCKET).remove([prevPath]).catch(() => {});
         }
         if ('caches' in window) {
-          caches.open('ehon-supabase-img-v1').then((c) => c.keys().then((ks) => ks.forEach((k) => { if (k.url.includes(imagePath)) c.delete(k).catch(() => {}); }))).catch(() => {});
+          caches.open('ehon-supabase-img-v2').then((c) => c.keys().then((ks) => ks.forEach((k) => { if (k.url.includes(imagePath)) c.delete(k).catch(() => {}); }))).catch(() => {});
         }
         const { data: pub } = supabaseClient.storage.from(MAP_BUCKET).getPublicUrl(imagePath);
         imageUrl = pub?.publicUrl ? `${pub.publicUrl}?t=${Date.now()}` : null;
