@@ -69,6 +69,14 @@
     html, body { width: 100%; max-width: 100%; overflow-x: clip; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* 防止 iOS / 手機瀏覽器點擊 <16px 輸入框時自動放大頁面 */
+    @media (max-width: 768px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#F6D27A] selection:text-[#3E3A39]">
@@ -85,7 +93,7 @@
               </svg>
             </button>
             <h1 class="truncate text-lg font-bold tracking-tight text-[#3E3A39] sm:text-2xl">♥ 日本好好玩 ♥</h1>
-            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.11</span>
+            <span class="shrink-0 rounded-full border-2 border-[#3E3A39] bg-[#E35B48] px-2 py-0.5 text-[10px] font-bold text-white">v3.12</span>
           </div>
 
           <div class="header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -326,8 +334,8 @@
   </main>
 
   <!-- Add/Edit Item Modal -->
-  <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3E3A39]/50 p-2.5 sm:p-6">
-    <div class="ehon-box max-h-[92vh] w-full max-w-2xl overflow-y-auto bg-[#FFFCF6] p-4 sm:p-6">
+  <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center overscroll-contain bg-[#3E3A39]/50 p-2.5 sm:p-6">
+    <div class="ehon-box max-h-[90dvh] w-full max-w-2xl overflow-y-auto overscroll-contain bg-[#FFFCF6] p-4 sm:p-6">
       <div class="mb-4 flex items-center justify-between border-b-2 border-[#3E3A39]/15 pb-3">
         <h2 id="item-modal-title" class="text-lg font-bold text-[#3E3A39]">新增行程項目</h2>
         <button id="btn-close-item" type="button" class="ehon-btn rounded-xl bg-[#FFFCF6] px-2.5 py-1 text-xs font-bold">✕</button>
@@ -3009,12 +3017,39 @@
       const m = document.getElementById('item-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      const scrollBox = m.querySelector('.overflow-y-auto');
+      if (scrollBox) scrollBox.scrollTop = 0;
+      lockPageScrollForModal();
     }
 
-    function closeItemModal() {
+    let modalSavedScrollY = null;
+    function lockPageScrollForModal() {
+      if (modalSavedScrollY === null) {
+        modalSavedScrollY = Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+      }
+      document.body.style.overflow = 'hidden';
+    }
+    function unlockPageScrollForModal(restore = true) {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      document.body.style.overflow = '';
+      const targetY = modalSavedScrollY;
+      modalSavedScrollY = null;
+      if (restore && targetY !== null) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            window.scrollTo({ top: targetY, behavior: 'instant' });
+          });
+        });
+      }
+    }
+
+    function closeItemModal(restoreScroll = true) {
       const m = document.getElementById('item-modal');
       m.classList.add('hidden');
       m.classList.remove('flex');
+      unlockPageScrollForModal(restoreScroll);
     }
 
     function openTripModal(tripId = null) {
@@ -4196,8 +4231,16 @@
           }
           if (saved.parent_id) expandedParentIds.add(saved.parent_id);
           saveLocalData();
+          const savedScrollY = modalSavedScrollY !== null
+            ? modalSavedScrollY
+            : Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+          closeItemModal(false);
           renderView();
-          closeItemModal();
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+            });
+          });
           showToast('行程已儲存！');
         } catch (err) {
           showToast(`儲存失敗：${err.message || ''}`);
